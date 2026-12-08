@@ -302,7 +302,7 @@
     <!-- ================= HOME ================= -->
     <section id="scr-home" class="screen active">
       <div id="home-top">
-        <span class="chip"><span class="dot" style="background:var(--acc)"></span><b>CorseR v5</b></span>
+        <span class="chip"><span class="dot" style="background:var(--acc)"></span><b>CorseR v7</b></span>
         <span class="chip">パーツ総数 <b class="num" id="part-count">…</b> 種 ・ 全パーツ最初から使用OK</span>
       </div>
       <div id="logo">
@@ -559,6 +559,35 @@
       {id:'hyper',  name:'ハイパーEV',     cat:'スポーツ',w:1250, drag:.24, L:4.7,H:1.12,Wd:2.02, wheelR:.35, drive:'AWD', modern:true, prof:[[-1,.36],[-.96,.50],[-.5,.55],[.05,.58],[.6,.50],[.96,.40],[1,.28]], wp:[.96,1,1,1,.99,.93,.84], rnd:2.8, cabW:.64, topF:.68, cab:[-.3,.35,1.0], desc:'涙滴型キャビンの電動ハイパーカー。未来から来た形'},
       {id:'evpickup',name:'EVピックアップ', cat:'一般',   w:2100, drag:.38, L:5.3,H:1.80,Wd:2.00, wheelR:.38, drive:'AWD', modern:true, prof:[[-1,.24],[-1,.55],[-.15,.57],[.3,.92],[.75,.86],[.97,.55],[1,.40],[1,.24]], wp:[.94,.99,1,1,1,.97,.90,.82], rnd:1.6, cabW:.80, topF:.92, cab:[.1,.55,1.02], desc:'楔形ボディの電動トラック。近未来デザインの働き者'}
     ];
+    /* ボディごとの「形」の上書き: キャビン範囲/屋根の曲線(ctf)/幅の曲線(cwt)/上面の丸み(crown)/
+       床の高さ(yBot)/開いた荷台(bed=[後端zn, 前端zn], bedFloor=荷台の床の高さ)/ガラス無し(noGlass)。
+       同じ形の色違いにしないため、ボディタイプの特徴はここで形として定義する */
+    var BODY_SHAPE={
+      kei:      { cab:[-0.62,0.38], ctf:[0.05,0.75,1,1,0.78,0.05], cwt:[0.6,0.92,1,1,0.9,0.55] },
+      hatch:    { cab:[-0.68,0.42], ctf:[0.05,0.72,1,1,0.82,0.05], cwt:[0.6,0.92,1,1,0.9,0.55] },
+      coupe:    { cab:[-0.64,0.30], ctf:[0.05,0.35,0.72,0.97,0.62,0.05], cwt:[0.55,0.85,1,1,0.85,0.5] },
+      road:     { ctf:[0.02,0.20,0.33,0.35,0.20,0.02], cwt:[0.5,0.8,0.95,0.95,0.8,0.5] },
+      wagon:    { cab:[-0.88,0.45], ctf:[0.30,0.90,1,1,0.90,0.25], cwt:[0.75,0.95,1,1,0.95,0.72] },
+      minivan:  { cab:[-0.85,0.58], ctf:[0.40,0.95,1,1,0.95,0.35], cwt:[0.82,0.97,1,1,0.97,0.8], crown:0.02 },
+      suv:      { cab:[-0.80,0.50], ctf:[0.30,0.90,1,1,0.88,0.25], cwt:[0.75,0.95,1,1,0.94,0.7], yBot:0.30 },
+      pickup:   { cab:[0.02,0.62], bed:[-1,0.0], bedFloor:0.78, yBot:0.30, ctf:[0.10,0.80,1,1,0.85,0.10] },
+      classic:  { crown:0.07 },
+      nascar:   { cab:[-0.50,0.42], ctf:[0.15,0.80,1,1,0.80,0.10], cwt:[0.65,0.92,1,1,0.9,0.6] },
+      rally:    { yBot:0.24 },
+      buggy:    { noGlass:true, yBot:0.32, crown:0.03 },
+      shooting: { cab:[-0.74,0.35], ctf:[0.10,0.60,0.95,1,0.70,0.05], cwt:[0.6,0.9,1,1,0.88,0.52] },
+      micro:    { cab:[-0.60,0.42], ctf:[0.30,0.90,1,1,0.90,0.30], cwt:[0.75,0.95,1,1,0.95,0.72] },
+      keitruck: { bed:[-1,0.35], bedFloor:0.72, yBot:0.26, ctf:[0.10,0.85,1,1,0.9,0.15] },
+      retro:    { crown:0.08 },
+      sedan:    { crown:0.02 },
+      ssedan:   { crown:0.02 },
+      limo:     { crown:0.02 },
+      evsedan:  { cab:[-0.50,0.50], ctf:[0.05,0.50,0.90,1,0.65,0.05], cwt:[0.55,0.88,1,1,0.86,0.5] },
+      evhatch:  { cab:[-0.62,0.45], ctf:[0.05,0.72,1,1,0.82,0.05], cwt:[0.6,0.92,1,1,0.9,0.55] },
+      coupesuv: { cab:[-0.66,0.45], ctf:[0.05,0.55,0.90,1,0.70,0.05], cwt:[0.6,0.9,1,1,0.9,0.55], yBot:0.26 },
+      evpickup: { cab:[0.08,0.58], bed:[-1,-0.12], bedFloor:0.80, yBot:0.30, ctf:[0.10,0.85,1,1,0.88,0.10] }
+    };
+    function bodyShape(body){ return BODY_SHAPE[body.id]||{}; }
     function bodyById(id){ for(var i=0;i<BODIES.length;i++) if(BODIES[i].id===id) return BODIES[i]; return BODIES[2]; }
 
     /* ================= PARTS ================= */
@@ -1099,74 +1128,151 @@
     }
 
     /* ================= CAR MESH ================= */
-    /* 断面ロフト: 前後方向に並べた断面（スーパー楕円）をつないで、角のない立体的なボディを作る */
-    /* ================= CAR MESH ================= */
-    /* 断面ロフト: 1断面を「平らな床→垂直な側面→ショルダー→絞った上面」の
-       自動車らしい多角形リングにして、前後方向につないで立体化する */
-    function sectionRing(st){
-      var topF=(st.topF==null?0.8:st.topF), botF=(st.botF==null?0.5:st.botF);
-      var half=[[0,0],[botF,0],[0.84,0.045],[0.96,0.15],[1,0.38],[1,0.62],[0.965,0.82],[0.9,0.94],[topF,1],[0,1]];
-      var pts=[], i;
-      for(i=0;i<half.length;i++) pts.push(half[i]);
-      for(i=half.length-2;i>=1;i--) pts.push([-half[i][0], half[i][1]]);
-      return pts;
+    /* 1フレーム・ロフト: 下半身・グリーンハウス・ルーフを継ぎ目のない1枚の外皮として作る。
+       断面は「床→側面→ショルダー→ガラス→ルーフ」を1本の滑らかな輪郭で描き、
+       前後方向もCatmull-Romで補間して面の折れ目を消す。ガラス部だけ素材グループで分ける */
+    function cr1(a,b,c,d,t){ var t2=t*t, t3=t2*t; return 0.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3); }
+    /* 折れ線（制御点列）をCatmull-Romでなめらかにサンプリングする。vは素材判定用の縦パラメータ */
+    function sampleProfile(ctrl, vc, subdiv){
+      var n=ctrl.length, pts=[], vs=[];
+      function P(i){ return ctrl[i<0?0:(i>n-1?n-1:i)]; }
+      function V(i){ return vc[i<0?0:(i>n-1?n-1:i)]; }
+      for(var i=0;i<n-1;i++) for(var j=0;j<subdiv;j++){
+        var t=j/subdiv;
+        pts.push([ cr1(P(i-1)[0],P(i)[0],P(i+1)[0],P(i+2)[0],t), cr1(P(i-1)[1],P(i)[1],P(i+1)[1],P(i+2)[1],t) ]);
+        vs.push(cr1(V(i-1),V(i),V(i+1),V(i+2),t));
+      }
+      pts.push([ctrl[n-1][0],ctrl[n-1][1]]); vs.push(vc[n-1]);
+      return {pts:pts, vs:vs};
     }
-    function loftGeo(stations, K){
-      var pos=[], idx=[], rings=[];
-      stations.forEach(function(st){ rings.push(sectionRing(st)); });
-      var N=rings[0].length;
-      stations.forEach(function(st, si){
-        var ring=rings[si];
-        for(var i=0;i<N;i++){
-          pos.push(st.hw*ring[i][0], st.y0+(st.y1-st.y0)*ring[i][1], st.z);
+    /* キャビン（グリーンハウス）の前後プロファイル: u=0..1 → 屋根の高さ率 / 幅率 */
+    var CAB_U=[0,0.10,0.36,0.66,0.93,1], CAB_TF=[0.05,0.60,0.97,1.0,0.58,0.05], CAB_WT=[0.55,0.88,1,1,0.82,0.48];
+    function cabInterp(arr, u){
+      for(var i=0;i<CAB_U.length-1;i++){
+        if(u<=CAB_U[i+1]){ var t=(u-CAB_U[i])/(CAB_U[i+1]-CAB_U[i]); t=t*t*(3-2*t); return arr[i]+(arr[i+1]-arr[i])*t; }
+      }
+      return arr[arr.length-1];
+    }
+    /* フレーム全体の断面列: シルエット(prof/幅wp)を細かく補間し、各断面に屋根高とガラス幅を持たせる */
+    function frameStations(body){
+      var sh=bodyShape(body);
+      var L=body.L, H=body.H, W=body.Wd, yBot=(sh.yBot!=null? sh.yBot : 0.17);
+      var beltLine=0.24+0.60*(H-0.24);
+      var cab=sh.cab||body.cab, cabW=(body.cabW||0.76);
+      var ctf=sh.ctf||CAB_TF, cwt=sh.cwt||CAB_WT, crown=(sh.crown!=null? sh.crown : 0.04);
+      var roofF= body.topF? clamp(body.topF*0.72,0.40,0.70) : 0.55;
+      function wAt(i){ var w=body.wp? body.wp[i]:null; return (w==null?0.95:w); }
+      function mkSt(zn, h, w){
+        var yBelt=0.24+h*(H-0.24);
+        var st={ z:zn*L/2, hw:W*0.5*w, yBot:yBot, yBelt:yBelt, yTop:yBelt+crown, cabHW:0, glass:false, bed:false, bedFloor:0, roofF:roofF, botF:0.52 };
+        if(sh.bed && zn>=sh.bed[0]-0.01 && zn<=sh.bed[1]+0.01){ st.bed=true; st.bedFloor=sh.bedFloor; st.yTop=yBelt+0.012; return st; }
+        if(cab && !sh.noGlass && zn>=cab[0]-0.02 && zn<=cab[1]+0.02){
+          var u=clamp((zn-cab[0])/Math.max(0.01,(cab[1]-cab[0])),0,1);
+          var yRoof=beltLine+cabInterp(ctf,u)*(H-beltLine);
+          if(yRoof>yBelt+0.03){ st.yTop=yRoof; st.cabHW=W*cabW*0.5*cabInterp(cwt,u); st.glass=true; }
         }
+        return st;
+      }
+      var prof=body.prof, sts=[], i, j;
+      var f=prof[0], l=prof[prof.length-1];
+      var head=mkSt(f[0], f[1], wAt(0)); head.z-=0.07; head.hw*=0.55; head.yBelt=yBot+0.16; head.yTop=head.yBelt+0.03; head.glass=false; head.bed=false; head.botF=0.4;
+      sts.push(head);
+      function CP(i2){ return prof[i2<0?0:(i2>prof.length-1?prof.length-1:i2)]; }
+      function CW(i2){ return wAt(i2<0?0:(i2>prof.length-1?prof.length-1:i2)); }
+      for(i=0;i<prof.length-1;i++){
+        for(j=0;j<3;j++){
+          var t=j/3;
+          var zn=prof[i][0]+(prof[i+1][0]-prof[i][0])*t;
+          var hh=clamp(cr1(CP(i-1)[1],prof[i][1],prof[i+1][1],CP(i+2)[1],t), Math.min(prof[i][1],prof[i+1][1])-0.02, Math.max(prof[i][1],prof[i+1][1])+0.02);
+          var ww=clamp(cr1(CW(i-1),CW(i),CW(i+1),CW(i+2),t), Math.min(CW(i),CW(i+1)), Math.max(CW(i),CW(i+1)));
+          sts.push(mkSt(zn,hh,ww));
+        }
+      }
+      sts.push(mkSt(l[0], l[1], wAt(prof.length-1)));
+      var tail=mkSt(l[0], l[1], wAt(prof.length-1)); tail.z+=0.07; tail.hw*=0.55; tail.yBelt=yBot+0.16; tail.yTop=tail.yBelt+0.03; tail.glass=false; tail.bed=false; tail.botF=0.4;
+      sts.push(tail);
+      return sts;
+    }
+    /* 1断面の輪郭: 床→側面→ショルダー→（ガラス or 丸い上面）→天井中心を1本の曲線で描く */
+    function frameRing(st){
+      var yBot=st.yBot, yBelt=st.yBelt, yTop=st.yTop;
+      var lowSpan=Math.max(0.02, yBelt-yBot), upSpan=Math.max(0.015, yTop-yBelt);
+      var LF=[[0.52,0],[0.84,0.05],[0.96,0.16],[1,0.40],[1,0.64],[0.99,0.85],[0.97,1]];
+      var ctrl=[[0,yBot]], vc=[0], i;
+      for(i=0;i<LF.length;i++){
+        ctrl.push([ (i===0? st.botF : LF[i][0])*st.hw, yBot+LF[i][1]*lowSpan ]); vc.push(0);
+      }
+      if(st.bed){
+        /* 開いた荷台: レール上面→内壁→荷台の床へ潜る「浴槽」断面にする（制御点数は他の断面と同数にそろえる） */
+        ctrl.push([0.90*st.hw, yBelt]); vc.push(0);
+        ctrl.push([0.89*st.hw, yBelt-0.035]); vc.push(2);
+        ctrl.push([0.885*st.hw, st.bedFloor+0.22]); vc.push(2);
+        ctrl.push([0.86*st.hw, st.bedFloor+0.05]); vc.push(2);
+        ctrl.push([0.80*st.hw, st.bedFloor]); vc.push(2);
+        ctrl.push([0.45*st.hw, st.bedFloor]); vc.push(2);
+        ctrl.push([0, st.bedFloor]); vc.push(2);
+      } else if(st.glass){
+        var UF=[[1,0],[0.99,0.16],[0.955,0.38],[0.885,0.62],[0.78,0.83],[st.roofF,1]];
+        for(i=0;i<UF.length;i++){ ctrl.push([UF[i][0]*st.cabHW, yBelt+UF[i][1]*upSpan]); vc.push(UF[i][1]); }
+        ctrl.push([0,yTop]); vc.push(1);
+      } else {
+        var UC=[[0.97,0],[0.94,0.28],[0.87,0.52],[0.74,0.74],[0.52,0.90],[0.24,1]];
+        for(i=0;i<UC.length;i++){ ctrl.push([UC[i][0]*st.hw, yBelt+UC[i][1]*upSpan]); vc.push(UC[i][1]); }
+        ctrl.push([0,yTop]); vc.push(1);
+      }
+      var smp=sampleProfile(ctrl, vc, 2), pts=smp.pts, vs=smp.vs;
+      for(i=0;i<pts.length;i++){
+        pts[i][0]=clamp(pts[i][0],0,st.hw);
+        pts[i][1]=clamp(pts[i][1],yBot-0.004,yTop);
+        vs[i]=clamp(vs[i],0,2);
+      }
+      var ring=[], rv=[];
+      for(i=0;i<pts.length;i++){ ring.push(pts[i]); rv.push(vs[i]); }
+      for(i=pts.length-2;i>=1;i--){ ring.push([-pts[i][0], pts[i][1]]); rv.push(vs[i]); }
+      return {ring:ring, vs:rv};
+    }
+    /* フレーム全体を1つのジオメトリにする（素材グループ: 0=塗装, 1=ガラス, 2=荷台内側） */
+    function frameGeo(body, roofGlass){
+      var sts=frameStations(body), rings=[], pos=[], paintIdx=[], glassIdx=[], bedIdx=[];
+      sts.forEach(function(st){ rings.push(frameRing(st)); });
+      var N=rings[0].ring.length, si, i;
+      sts.forEach(function(st, s2){
+        var r=rings[s2].ring;
+        for(i=0;i<N;i++) pos.push(r[i][0], r[i][1], st.z);
       });
-      for(var si=0;si<stations.length-1;si++) for(var i=0;i<N;i++){
-        var a=si*N+i, b=si*N+(i+1)%N, c2=(si+1)*N+i, d=(si+1)*N+(i+1)%N;
-        idx.push(a,b,d, a,d,c2);
+      for(si=0;si<sts.length-1;si++){
+        var glassOn=sts[si].glass||sts[si+1].glass;
+        for(i=0;i<N;i++){
+          var i2=(i+1)%N;
+          var vAvg=(rings[si].vs[i]+rings[si].vs[i2])/2;
+          var arr=paintIdx;
+          if(vAvg>1.5) arr=bedIdx;
+          else if(glassOn && vAvg>0.02 && vAvg<0.70) arr=glassIdx;
+          else if(glassOn && roofGlass && vAvg>=0.70) arr=glassIdx;
+          var a=si*N+i, b=si*N+i2, c2=(si+1)*N+i, d=(si+1)*N+i2;
+          arr.push(a,b,d, a,d,c2);
+        }
       }
-      function cap(ring, front){
-        var st=stations[ring], ci=pos.length/3;
-        pos.push(0, (st.y0+st.y1)/2, st.z);
-        for(var i=0;i<N;i++){ var p0=ring*N+i, p1=ring*N+(i+1)%N;
-          if(front) idx.push(ci,p0,p1); else idx.push(ci,p1,p0); }
+      function cap(ringI, front){
+        var st=sts[ringI], ci=pos.length/3;
+        pos.push(0,(st.yBot+st.yTop)/2, st.z);
+        for(var i3=0;i3<N;i3++){ var p0=ringI*N+i3, p1=ringI*N+(i3+1)%N;
+          if(front) paintIdx.push(ci,p0,p1); else paintIdx.push(ci,p1,p0); }
       }
-      cap(0,false); cap(stations.length-1,true);
+      cap(0,false); cap(sts.length-1,true);
       var g=new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
-      g.setIndex(idx); g.computeVertexNormals();
-      return g;
-    }
-    /* 下半身: 側面シルエット(prof)×平面の幅プロファイル(wp) から断面列を作る */
-    function bodyStations(body){
-      var L=body.L, H=body.H, W=body.Wd, y0=0.17, sts=[], topF=body.topF||0.8;
-      var f=body.prof[0], l=body.prof[body.prof.length-1];
-      var wf=body.wp? body.wp[0]:0.9, wl=body.wp? body.wp[body.wp.length-1]:0.85;
-      sts.push({z:f[0]*L/2-0.07, hw:W*0.5*wf*0.55, y0:y0+0.05, y1:y0+0.16, topF:topF, botF:0.4});
-      body.prof.forEach(function(p,i){
-        sts.push({ z:p[0]*L/2, hw:W*0.5*(body.wp? body.wp[i]:0.95), y0:y0, y1:0.24+p[1]*(H-0.24), topF:topF, botF:0.52 });
-      });
-      sts.push({z:l[0]*L/2+0.07, hw:W*0.5*wl*0.55, y0:y0+0.05, y1:y0+0.16, topF:topF, botF:0.4});
-      return sts;
-    }
-    /* グリーンハウス: 上へ行くほど内側へ倒れる（タンブルホーム）キャビン */
-    function cabStations(body){
-      var L=body.L, H=body.H, W=body.Wd, cab=body.cab;
-      var beltY=0.24+0.60*(H-0.24);
-      var zr=[0,0.10,0.36,0.66,0.93,1], tf=[0.05,0.60,0.97,1.0,0.58,0.05], wt=[0.55,0.88,1,1,0.82,0.48];
-      var sts=[];
-      for(var i=0;i<zr.length;i++){
-        sts.push({ z:(cab[0]+zr[i]*(cab[1]-cab[0]))*L/2, hw:W*(body.cabW||0.76)*0.5*wt[i],
-          y0:beltY-0.14, y1:beltY+tf[i]*(H-beltY), topF:0.55, botF:0.62 });
+      g.setIndex(paintIdx.concat(glassIdx).concat(bedIdx));
+      g.addGroup(0, paintIdx.length, 0);
+      g.addGroup(paintIdx.length, glassIdx.length, 1);
+      if(bedIdx.length) g.addGroup(paintIdx.length+glassIdx.length, bedIdx.length, 2);
+      g.computeVertexNormals();
+      /* 垂直面などで法線が潰れた頂点は上向きにフォールバック（黒い点の防止） */
+      var nrm=g.getAttribute('normal');
+      for(var nv=0;nv<nrm.count;nv++){
+        if(nrm.getX(nv)===0 && nrm.getY(nv)===0 && nrm.getZ(nv)===0) nrm.setXYZ(nv,0,1,0);
       }
-      return sts;
-    }
-    /* ルーフ: キャビン上面を覆う塗装パネル */
-    function roofStations(body){
-      var sts=cabStations(body), out=[];
-      [1,2,3,4].forEach(function(i){ var s=sts[i];
-        out.push({z:s.z, hw:s.hw*1.0, y0:s.y1-0.055, y1:s.y1+0.016, topF:0.45, botF:0.9}); });
-      return out;
+      return g;
     }
     /* シルエット上の高さ（ライト類の位置決め用） */
     function profY(body, zn){
@@ -1207,7 +1313,7 @@
       var L=body.L, W=body.Wd, H=body.H;
       var modern=!!body.modern;
       var beltY=0.24+0.60*(H-0.24);
-      var cab=body.cab, cabL=(cab[1]-cab[0])*L/2, cabMidZ=(cab[0]+cab[1])*L/4;
+      var cab=bodyShape(body).cab||body.cab, cabL=(cab[1]-cab[0])*L/2, cabMidZ=(cab[0]+cab[1])*L/4;
       /* 小物ヘルパー */
       function bx(w,h,d,mat,x,y,z,rx,ry,rz){
         var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
@@ -1221,37 +1327,26 @@
         if(rx) m.rotation.x=rx; if(ry) m.rotation.y=ry; if(rz) m.rotation.z=rz;
         return m;
       }
-      /* ===== 下半身（断面ロフト） ===== */
-      var lower=new THREE.Mesh(loftGeo(bodyStations(body)), paintMat);
-      lower.castShadow=true; grp.add(lower);
-      /* ===== グリーンハウス（断面ロフト） ===== */
-      var cabMesh=new THREE.Mesh(loftGeo(cabStations(body)), glassMat);
-      cabMesh.castShadow=true; grp.add(cabMesh);
-      /* ルーフ（塗装パネル。オープン系は付けない） */
-      if(body.id!=='road' && body.id!=='buggy'){
-        var roof=new THREE.Mesh(loftGeo(roofStations(body)), modern? glassMat : paintMat);
-        roof.castShadow=true; grp.add(roof);
-        /* シャークフィンアンテナ */
-        if(body.id!=='classic' && body.id!=='retro'){
-          var fin2=bx(0.024,0.075,0.15, paintMat, 0, H+0.028, cab[0]*L/2+cabL*0.16, -0.15);
-          grp.add(fin2);
-        }
-      }
-      /* Bピラー（塗装色の柱でガラスを分割する） */
-      if(body.id!=='road' && body.id!=='buggy'){
-        [-1,1].forEach(function(s){
-          var pil=bx(0.03, H-beltY-0.06, 0.055, paintMat, s*(W*(body.cabW||0.76)*0.5-0.012), beltY+(H-beltY)*0.42, cabMidZ);
-          grp.add(pil);
-        });
+      /* ===== ボディ: 下半身〜ガラス〜ルーフまで継ぎ目のない1フレーム（荷台も断面で表現） ===== */
+      var bedMat=stdMat(0x17181c,0.92,0.05);
+      var shell=new THREE.Mesh(frameGeo(body, modern || body.id==='road' || body.id==='buggy'), [paintMat, glassMat, bedMat]);
+      shell.castShadow=true; grp.add(shell);
+      /* シャークフィンアンテナ */
+      if(body.id!=='road' && body.id!=='buggy' && body.id!=='classic' && body.id!=='retro'){
+        var fin2=bx(0.024,0.075,0.15, paintMat, 0, H+0.028, cab[0]*L/2+cabL*0.16, -0.15);
+        grp.add(fin2);
       }
       /* ラリー: ルーフスクープ */
       if(body.id==='rally'||body.id==='buggy'){
         grp.add(bx(W*0.3,0.09,cabL*0.2, blackMat, 0,H+0.05,cabMidZ+cabL*0.3));
       }
-      /* ピックアップ/軽トラ: 荷台 */
-      if(body.id==='pickup'||body.id==='keitruck'||body.id==='evpickup'){
-        grp.add(bx(W*0.9,0.3,L*0.34, blackMat, 0,0.24+0.52*(H-0.24),-L*0.3));
-        [-1,1].forEach(function(s){ grp.add(bx(0.04,0.34,L*0.34, paintMat, s*W*0.46, 0.24+0.55*(H-0.24), -L*0.3)); });
+      /* ピックアップ/軽トラ/EVピックアップの荷台はフレーム断面そのもので表現済み（箱は置かない） */
+      /* ミニバン: スライドドアのレール溝（ベルトライン直下の横ライン） */
+      if(body.id==='minivan'){
+        var railY=profY(body,-0.30)-0.10;
+        [-1,1].forEach(function(s){
+          grp.add(bx(0.016,0.022,L*0.32, darkTrim, s*(W*0.494), railY, -L*0.15));
+        });
       }
       /* ===== フロントまわり ===== */
       var noseY=profY(body, 0.88), hlY=noseY-0.11;
@@ -1358,10 +1453,7 @@
       });
       var cap1=new THREE.Mesh(new THREE.CircleGeometry(0.045,14), darkTrim);
       cap1.position.set(W*0.465, profY(body,-0.55)-0.12, -L*0.27); cap1.rotation.y=Math.PI/2; grp.add(cap1);
-      /* サイドスカート（ロッカーパネル） */
-      [-1,1].forEach(function(s){
-        grp.add(bx(0.055,0.1,wz*1.8, darkTrim, s*W*0.44, 0.205, 0));
-      });
+      /* ロッカーパネルはフレーム側面に一体化済み（別パーツの箱は置かない） */
       /* ===== ホイール（タイヤ断面＋リム＋スポーク＋ブレーキ） ===== */
       var wheels=[];
       var wx=W/2-0.02;
@@ -1496,6 +1588,12 @@
       }
       /* ===== ウイング ===== */
       var wst=wing.style;
+      /* レースボディは「なし」でも車種の象徴として標準ウイングを付ける（GT=大型ウイング / NASCAR=スポイラー / プロト=GTウイング） */
+      if(wst==='none'){
+        if(body.id==='gt') wst='race';
+        else if(body.id==='nascar') wst='nascar';
+        else if(body.id==='proto') wst='gt2';
+      }
       if(wst!=='none'){
         var wgGroup=new THREE.Group();
         var bladeW=W*(wst==='big'?1.04:0.9), bladeY=H*(wst==='roof'?1.04:0.98), bladeZ=-L/2+0.12;
