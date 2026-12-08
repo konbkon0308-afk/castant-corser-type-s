@@ -302,7 +302,7 @@
     <!-- ================= HOME ================= -->
     <section id="scr-home" class="screen active">
       <div id="home-top">
-        <span class="chip"><span class="dot" style="background:var(--acc)"></span><b>CorseR v2</b></span>
+        <span class="chip"><span class="dot" style="background:var(--acc)"></span><b>CorseR v5</b></span>
         <span class="chip">パーツ総数 <b class="num" id="part-count">…</b> 種 ・ 全パーツ最初から使用OK</span>
       </div>
       <div id="logo">
@@ -325,7 +325,7 @@
       <div id="home-btns">
         <button class="btn-acc wide" id="btn-to-garage">ガレージで作る<small>パーツ組み立て＆セッティング</small></button>
         <button id="btn-to-race">レース（AI対戦）<small>カテゴリ別レギュレーション</small></button>
-        <button id="btn-to-online">オンライン対戦<small>4文字コードで りあなと</small></button>
+        <button id="btn-to-online">オンライン対戦<small>4文字コードで友達と対戦</small></button>
         <button id="btn-guide">あそびかた<small>はじめてガイド</small></button>
         <button id="btn-code-home">ビルドコード<small>作った車を保存・共有</small></button>
       </div>
@@ -404,7 +404,7 @@
         <div class="step"><div class="no">3</div><div><b>セッティングで詰める</b><p>ギア比・サスの硬さ・ダウンフォース・タイヤ空気圧などを調整。直線番長にするか、コーナー番長にするかはセッティング次第。</p></div></div>
         <div class="step"><div class="no">4</div><div><b>カテゴリを選んでレース</b><p>レースにはレギュレーション（出場条件）がある。一般車クラス、GT、NASCAR、ラリー…。自分の車が出られるか、カードに「出走OK／OVRオーバー」と表示される。</p></div></div>
         <div class="step"><div class="no">5</div><div><b>操作は4つだけ</b><p>◀ ▶ でハンドル、右のペダルがアクセルとブレーキ。キーボードの矢印キー／WASDでも運転できる。コースアウトすると遅くなるので、ラインを守って走ろう。</p></div></div>
-        <div class="step"><div class="no">6</div><div><b>りあなと対戦</b><p>「オンライン対戦」で部屋を作ると4文字コードが出る。それを相手に伝えて入ってもらえば、自作車どうしの1対1（AIも混ざる）。作った車はビルドコードで送り合うこともできる。</p></div></div>
+        <div class="step"><div class="no">6</div><div><b>友達と対戦</b><p>「オンライン対戦」で部屋を作ると4文字コードが出る。それを相手に伝えて入ってもらえば、自作車どうしの1対1（AIも混ざる）。作った車はビルドコードで送り合うこともできる。</p></div></div>
         <div class="rowbtns"><button class="btn-acc" id="btn-guide-go">ガレージへ行く</button></div>
       </div>
     </div>
@@ -425,7 +425,7 @@
       <div class="page">
         <h2>オンライン対戦 <span class="y num">ONLINE</span></h2>
         <p class="lead">部屋を作った人がホスト。ホストがカテゴリとコースを選んでスタートする。相手の車も、組んだそのままの姿と性能で走る。</p>
-        <input class="namein" id="online-name" maxlength="10" value="こうた" placeholder="あなたの名前" />
+        <input class="namein" id="online-name" maxlength="10" value="" placeholder="あなたの名前" />
         <div class="obtn-row">
           <button id="btn-mode-host" class="sel">部屋を作る</button>
           <button id="btn-mode-guest">部屋に入る</button>
@@ -519,6 +519,7 @@
     function lerp(a,b,t){ return a+(b-a)*t; }
     function rnd(a,b){ return a+Math.random()*(b-a); }
     function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+    function escHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
     function fmtTime(ms){ if(ms==null||!isFinite(ms)) return '--:--.--';
       var m=Math.floor(ms/60000), s=Math.floor(ms%60000/1000), c=Math.floor(ms%1000/10);
       return m+':'+String(s).padStart(2,'0')+'.'+String(c).padStart(2,'0'); }
@@ -536,22 +537,27 @@
       {id:'coupe', name:'クーペ',          cat:'スポーツ',w:1250, drag:.28, L:4.5,H:1.30,Wd:1.84, wheelR:.33, drive:'FR', prof:[[-1,.30],[-.99,.58],[-.5,.62],[.15,.66],[.7,.56],[.99,.42],[1,.26]], wp:[.92,.99,1,1,.97,.90,.80], rnd:3.0, cabW:.72, cab:[-.48,.28,1.0], desc:'流れるルーフラインの2ドア'},
       {id:'road',  name:'ロードスター',    cat:'スポーツ',w:990,  drag:.33, L:4.0,H:1.24,Wd:1.74, wheelR:.31, drive:'FR', prof:[[-1,.32],[-.99,.56],[-.55,.58],[.1,.60],[.75,.54],[1,.40],[1,.28]], wp:[.90,.98,1,1,.97,.90,.80], rnd:2.8, cabW:.66, cab:[-.45,.15,.9], desc:'オープン2シーター。軽さは正義'},
       {id:'wagon', name:'ワゴン',          cat:'一般',   w:1450, drag:.32, L:4.8,H:1.48,Wd:1.82, wheelR:.32, drive:'AWD', prof:[[-1,.30],[-1,.66],[-.4,.68],[.3,.66],[.85,.58],[1,.42],[1,.28]], wp:[.92,.99,1,1,.98,.90,.80], rnd:3.4, cabW:.80, cab:[-.75,.45,.97], desc:'荷物も人もたくさん載る'},
-      {id:'minivan',name:'ミニバン',       cat:'一般',   w:1680, drag:.38, L:4.8,H:1.80,Wd:1.82, wheelR:.33, drive:'FF', prof:[[-1,.26],[-1,.72],[-.35,.78],[.35,.78],[.8,.66],[1,.46],[1,.26]], wp:[.94,1,1,1,.99,.92,.82], rnd:3.8, cabW:.86, cab:[-.7,.55,1.05], desc:'家族みんなで乗れる大きな箱'},
-      {id:'suv',   name:'SUV',             cat:'一般',   w:1720, drag:.39, L:4.7,H:1.70,Wd:1.88, wheelR:.36, drive:'AWD', prof:[[-1,.24],[-1,.68],[-.4,.72],[.3,.70],[.82,.62],[1,.44],[1,.24]], wp:[.93,1,1,1,.99,.92,.82], rnd:3.6, cabW:.84, cab:[-.6,.5,1.0], desc:'車高の高い人気者。悪路もOK'},
+      {id:'minivan',name:'ミニバン',       cat:'一般',   w:1680, drag:.38, L:4.8,H:1.80,Wd:1.82, wheelR:.33, drive:'FF', prof:[[-1,.26],[-1,.72],[-.35,.78],[.35,.78],[.8,.66],[1,.46],[1,.26]], wp:[.94,1,1,1,.99,.92,.82], rnd:3.8, cabW:.86, topF:.93, cab:[-.7,.55,1.05], desc:'家族みんなで乗れる大きな箱'},
+      {id:'suv',   name:'SUV',             cat:'一般',   w:1720, drag:.39, L:4.7,H:1.70,Wd:1.88, wheelR:.36, drive:'AWD', prof:[[-1,.24],[-1,.68],[-.4,.72],[.3,.70],[.82,.62],[1,.44],[1,.24]], wp:[.93,1,1,1,.99,.92,.82], rnd:3.6, cabW:.84, topF:.9, cab:[-.6,.5,1.0], desc:'車高の高い人気者。悪路もOK'},
       {id:'pickup',name:'ピックアップ',    cat:'一般',   w:1780, drag:.40, L:5.2,H:1.78,Wd:1.90, wheelR:.37, drive:'AWD', prof:[[-1,.22],[-1,.60],[-.1,.62],[.15,.80],[.6,.82],[.9,.62],[1,.44],[1,.24]], wp:[.93,.99,1,1,1,.97,.90,.80], rnd:3.6, cabW:.78, cab:[.05,.6,1.06], desc:'荷台付きトラック。タフなやつ'},
       {id:'classic',name:'クラシック',     cat:'スポーツ',w:1180, drag:.37, L:4.4,H:1.32,Wd:1.72, wheelR:.32, drive:'FR', prof:[[-1,.34],[-.98,.60],[-.5,.60],[.2,.64],[.8,.58],[.99,.46],[1,.32]], wp:[.88,.96,1,1,.97,.90,.80], rnd:2.3, cabW:.72, cab:[-.45,.3,.95], desc:'60年代の香りがする旧車ボディ'},
-      {id:'super', name:'スーパーカー',    cat:'スポーツ',w:1330, drag:.27, L:4.6,H:1.16,Wd:1.96, wheelR:.34, drive:'MR', prof:[[-1,.34],[-.97,.52],[-.55,.56],[0,.60],[.6,.52],[.97,.40],[1,.26]], wp:[.95,1,1,1,.99,.93,.84], rnd:2.6, cabW:.68, cab:[-.4,.25,1.02], desc:'ミッドシップの夢の車'},
+      {id:'super', name:'スーパーカー',    cat:'スポーツ',w:1330, drag:.27, L:4.6,H:1.16,Wd:1.96, wheelR:.34, drive:'MR', prof:[[-1,.34],[-.97,.52],[-.55,.56],[0,.60],[.6,.52],[.97,.40],[1,.26]], wp:[.95,1,1,1,.99,.93,.84], rnd:2.6, cabW:.68, topF:.7, cab:[-.4,.25,1.02], desc:'ミッドシップの夢の車'},
       {id:'gt',    name:'GTマシン',        cat:'GT',     w:1240, drag:.30, L:4.7,H:1.22,Wd:1.98, wheelR:.35, drive:'FR', prof:[[-1,.30],[-1,.60],[-.5,.62],[.2,.60],[.85,.52],[1,.36],[1,.24]], wp:[.96,1,1,1,.99,.94,.85], rnd:2.8, cabW:.70, cab:[-.45,.35,.92], desc:'GT300/GT500級のレーシングマシン'},
       {id:'nascar',name:'NASCARストックカー',cat:'NASCAR',w:1540, drag:.34, L:5.1,H:1.30,Wd:1.95, wheelR:.36, drive:'FR', prof:[[-1,.28],[-1,.62],[-.45,.64],[.25,.62],[.85,.54],[1,.40],[1,.26]], wp:[.94,1,1,1,.98,.92,.82], rnd:3.2, cabW:.74, cab:[-.45,.4,.95], desc:'オーバル最速のストックカー'},
       {id:'rally', name:'ラリーカー',      cat:'ラリー', w:1230, drag:.35, L:4.3,H:1.46,Wd:1.86, wheelR:.33, drive:'AWD', prof:[[-1,.30],[-1,.64],[-.45,.66],[.3,.64],[.85,.56],[1,.42],[1,.28]], wp:[.90,.98,1,1,.98,.90,.80], rnd:3.2, cabW:.78, cab:[-.45,.4,.96], desc:'WRC級。土でも雪でも走る'},
       {id:'buggy', name:'バギー',          cat:'ラリー', w:950,  drag:.42, L:3.9,H:1.55,Wd:1.85, wheelR:.38, drive:'AWD', prof:[[-1,.30],[-.95,.55],[-.4,.58],[.3,.60],[.85,.55],[1,.40],[1,.30]], wp:[.88,.97,1,1,.97,.90,.80], rnd:2.8, cabW:.70, cab:[-.35,.4,.98], desc:'ダカール風オフロードバギー'},
       {id:'muscle', name:'マッスルカー',    cat:'スポーツ',w:1380, drag:.33, L:4.9,H:1.32,Wd:1.90, wheelR:.34, drive:'FR', prof:[[-1,.30],[-1,.58],[-.55,.60],[-.1,.64],[.45,.60],[.85,.55],[1,.40],[1,.27]], wp:[.93,.99,1,1,1,.98,.90,.80], rnd:2.9, cabW:.74, cab:[-.5,.3,.95], desc:'長いボンネットのアメリカン・マッスル'},
       {id:'shooting',name:'シューティングブレーク',cat:'スポーツ',w:1360, drag:.29, L:4.8,H:1.38,Wd:1.86, wheelR:.33, drive:'AWD', prof:[[-1,.30],[-1,.64],[-.5,.66],[.1,.64],[.6,.60],[.9,.52],[1,.38],[1,.26]], wp:[.92,.99,1,1,.99,.95,.88,.78], rnd:3.1, cabW:.78, cab:[-.72,.35,.96], desc:'クーペの顔をしたワゴン。速くて荷物も積める'},
-      {id:'proto',  name:'プロトタイプ',    cat:'GT',     w:1080, drag:.24, L:4.9,H:1.08,Wd:2.00, wheelR:.35, drive:'MR', prof:[[-1,.36],[-.95,.55],[-.5,.58],[0,.60],[.55,.55],[.9,.44],[1,.30],[1,.24]], wp:[.97,1,1,1,1,.97,.90,.82], rnd:2.5, cabW:.60, cab:[-.35,.3,1.0], desc:'LMP風プロトタイプ。低く、軽く、速い'},
+      {id:'proto',  name:'プロトタイプ',    cat:'GT',     w:1080, drag:.24, L:4.9,H:1.08,Wd:2.00, wheelR:.35, drive:'MR', prof:[[-1,.36],[-.95,.55],[-.5,.58],[0,.60],[.55,.55],[.9,.44],[1,.30],[1,.24]], wp:[.97,1,1,1,1,.97,.90,.82], rnd:2.5, cabW:.60, topF:.66, cab:[-.35,.3,1.0], desc:'LMP風プロトタイプ。低く、軽く、速い'},
       {id:'limo',   name:'プレミアムセダン', cat:'一般',   w:1560, drag:.28, L:5.1,H:1.44,Wd:1.88, wheelR:.33, drive:'FR', prof:[[-1,.30],[-1,.63],[-.5,.65],[.35,.63],[.88,.55],[1,.40],[1,.27]], wp:[.91,.98,1,1,.98,.90,.80], rnd:3.3, cabW:.78, cab:[-.45,.45,.95], desc:'重役が乗る、格調高いロングセダン'},
       {id:'micro',  name:'シティコミューター',cat:'一般',   w:720,  drag:.35, L:2.9,H:1.55,Wd:1.42, wheelR:.28, drive:'FF', prof:[[-1,.30],[-.95,.55],[-.5,.58],[.3,.58],[.8,.52],[1,.38],[1,.28]], wp:[.85,.97,1,1,.98,.90,.80], rnd:2.2, cabW:.82, cab:[-.5,.4,.98], desc:'2人乗りの超小型コミューター。丸くて小さい'},
-      {id:'keitruck',name:'軽トラック',     cat:'一般',   w:890,  drag:.41, L:3.4,H:1.72,Wd:1.48, wheelR:.30, drive:'FF', prof:[[-1,.24],[-1,.55],[.35,.55],[.42,.80],[.75,.82],[.95,.60],[1,.40],[1,.24]], wp:[.90,.97,.98,.98,1,.99,.92,.82], rnd:3.6, cabW:.84, cab:[.38,.72,1.02], desc:'働く軽トラ。荷台が自慢のキャブオーバー'},
-      {id:'retro',  name:'レトロポップ',    cat:'一般',   w:940,  drag:.38, L:3.7,H:1.50,Wd:1.60, wheelR:.31, drive:'FF', prof:[[-1,.32],[-.9,.58],[-.45,.62],[.2,.62],[.7,.58],[.95,.44],[1,.30]], wp:[.86,.96,1,1,.98,.90,.80], rnd:2.0, cabW:.80, cab:[-.45,.35,.97], desc:'丸っこいレトロデザインの小型車'}
+      {id:'keitruck',name:'軽トラック',     cat:'一般',   w:890,  drag:.41, L:3.4,H:1.72,Wd:1.48, wheelR:.30, drive:'FF', prof:[[-1,.24],[-1,.55],[.35,.55],[.42,.80],[.75,.82],[.95,.60],[1,.40],[1,.24]], wp:[.90,.97,.98,.98,1,.99,.92,.82], rnd:3.6, cabW:.84, topF:.94, cab:[.38,.72,1.02], desc:'働く軽トラ。荷台が自慢のキャブオーバー'},
+      {id:'retro',  name:'レトロポップ',    cat:'一般',   w:940,  drag:.38, L:3.7,H:1.50,Wd:1.60, wheelR:.31, drive:'FF', prof:[[-1,.32],[-.9,.58],[-.45,.62],[.2,.62],[.7,.58],[.95,.44],[1,.30]], wp:[.86,.96,1,1,.98,.90,.80], rnd:2.0, cabW:.80, cab:[-.45,.35,.97], desc:'丸っこいレトロデザインの小型車'},
+      {id:'evsedan',name:'EVセダン',       cat:'スポーツ',w:1520, drag:.23, L:4.9,H:1.40,Wd:1.90, wheelR:.33, drive:'AWD', modern:true, prof:[[-1,.30],[-1,.52],[-.55,.56],[.25,.60],[.8,.58],[.97,.44],[1,.27]], wp:[.90,.98,1,1,.99,.92,.82], rnd:3.6, cabW:.74, cab:[-.45,.5,.97], desc:'最新の電気セダン。グリルのない顔と一文字ライトバーが目印'},
+      {id:'evhatch',name:'EVハッチ',       cat:'一般',   w:1180, drag:.28, L:4.2,H:1.48,Wd:1.80, wheelR:.32, drive:'FF', modern:true, prof:[[-1,.30],[-.99,.56],[-.5,.60],[.3,.62],[.85,.56],[.99,.42],[1,.28]], wp:[.90,.98,1,1,.98,.90,.80], rnd:3.4, cabW:.78, cab:[-.5,.45,.97], desc:'短いノーズの電気ハッチバック。街で一番新しい顔つき'},
+      {id:'coupesuv',name:'クーペSUV',     cat:'一般',   w:1780, drag:.33, L:4.8,H:1.62,Wd:1.92, wheelR:.36, drive:'AWD', modern:true, prof:[[-1,.26],[-1,.62],[-.4,.68],[.3,.66],[.82,.58],[1,.42],[1,.25]], wp:[.93,1,1,1,.98,.90,.80], rnd:3.4, cabW:.82, topF:.88, cab:[-.55,.45,.98], desc:'なだらかに落ちる屋根の今どきクロスオーバー'},
+      {id:'hyper',  name:'ハイパーEV',     cat:'スポーツ',w:1250, drag:.24, L:4.7,H:1.12,Wd:2.02, wheelR:.35, drive:'AWD', modern:true, prof:[[-1,.36],[-.96,.50],[-.5,.55],[.05,.58],[.6,.50],[.96,.40],[1,.28]], wp:[.96,1,1,1,.99,.93,.84], rnd:2.8, cabW:.64, topF:.68, cab:[-.3,.35,1.0], desc:'涙滴型キャビンの電動ハイパーカー。未来から来た形'},
+      {id:'evpickup',name:'EVピックアップ', cat:'一般',   w:2100, drag:.38, L:5.3,H:1.80,Wd:2.00, wheelR:.38, drive:'AWD', modern:true, prof:[[-1,.24],[-1,.55],[-.15,.57],[.3,.92],[.75,.86],[.97,.55],[1,.40],[1,.24]], wp:[.94,.99,1,1,1,.97,.90,.82], rnd:1.6, cabW:.80, topF:.92, cab:[.1,.55,1.02], desc:'楔形ボディの電動トラック。近未来デザインの働き者'}
     ];
     function bodyById(id){ for(var i=0;i<BODIES.length;i++) if(BODIES[i].id===id) return BODIES[i]; return BODIES[2]; }
 
@@ -1094,24 +1100,35 @@
 
     /* ================= CAR MESH ================= */
     /* 断面ロフト: 前後方向に並べた断面（スーパー楕円）をつないで、角のない立体的なボディを作る */
+    /* ================= CAR MESH ================= */
+    /* 断面ロフト: 1断面を「平らな床→垂直な側面→ショルダー→絞った上面」の
+       自動車らしい多角形リングにして、前後方向につないで立体化する */
+    function sectionRing(st){
+      var topF=(st.topF==null?0.8:st.topF), botF=(st.botF==null?0.5:st.botF);
+      var half=[[0,0],[botF,0],[0.84,0.045],[0.96,0.15],[1,0.38],[1,0.62],[0.965,0.82],[0.9,0.94],[topF,1],[0,1]];
+      var pts=[], i;
+      for(i=0;i<half.length;i++) pts.push(half[i]);
+      for(i=half.length-2;i>=1;i--) pts.push([-half[i][0], half[i][1]]);
+      return pts;
+    }
     function loftGeo(stations, K){
-      K=K||18;
-      var pos=[], idx=[];
-      stations.forEach(function(st){
-        var cy=(st.y0+st.y1)/2, hh=Math.max(0.02,(st.y1-st.y0)/2), e=2/(st.exp||3);
-        for(var i=0;i<K;i++){
-          var t=i/K*Math.PI*2, c=Math.cos(t), s=Math.sin(t);
-          pos.push(st.hw*Math.sign(c)*Math.pow(Math.abs(c),e), cy+hh*Math.sign(s)*Math.pow(Math.abs(s),e), st.z);
+      var pos=[], idx=[], rings=[];
+      stations.forEach(function(st){ rings.push(sectionRing(st)); });
+      var N=rings[0].length;
+      stations.forEach(function(st, si){
+        var ring=rings[si];
+        for(var i=0;i<N;i++){
+          pos.push(st.hw*ring[i][0], st.y0+(st.y1-st.y0)*ring[i][1], st.z);
         }
       });
-      for(var si=0;si<stations.length-1;si++) for(var i=0;i<K;i++){
-        var a=si*K+i, b=si*K+(i+1)%K, c2=(si+1)*K+i, d=(si+1)*K+(i+1)%K;
+      for(var si=0;si<stations.length-1;si++) for(var i=0;i<N;i++){
+        var a=si*N+i, b=si*N+(i+1)%N, c2=(si+1)*N+i, d=(si+1)*N+(i+1)%N;
         idx.push(a,b,d, a,d,c2);
       }
       function cap(ring, front){
-        var st=stations[ring], cy=(st.y0+st.y1)/2, ci=pos.length/3;
-        pos.push(0, cy, st.z);
-        for(var i=0;i<K;i++){ var p0=ring*K+i, p1=ring*K+(i+1)%K;
+        var st=stations[ring], ci=pos.length/3;
+        pos.push(0, (st.y0+st.y1)/2, st.z);
+        for(var i=0;i<N;i++){ var p0=ring*N+i, p1=ring*N+(i+1)%N;
           if(front) idx.push(ci,p0,p1); else idx.push(ci,p1,p0); }
       }
       cap(0,false); cap(stations.length-1,true);
@@ -1120,19 +1137,19 @@
       g.setIndex(idx); g.computeVertexNormals();
       return g;
     }
-    /* 下半身: 側面シルエット(prof)×平面の幅プロファイル(wp)×丸み(rnd) から断面列を作る */
+    /* 下半身: 側面シルエット(prof)×平面の幅プロファイル(wp) から断面列を作る */
     function bodyStations(body){
-      var L=body.L, H=body.H, W=body.Wd, y0=0.20, sts=[], exp=body.rnd||3;
+      var L=body.L, H=body.H, W=body.Wd, y0=0.17, sts=[], topF=body.topF||0.8;
       var f=body.prof[0], l=body.prof[body.prof.length-1];
       var wf=body.wp? body.wp[0]:0.9, wl=body.wp? body.wp[body.wp.length-1]:0.85;
-      sts.push({z:f[0]*L/2-0.07, hw:W*0.5*wf*0.6, y0:y0+0.05, y1:y0+0.17, exp:exp});
+      sts.push({z:f[0]*L/2-0.07, hw:W*0.5*wf*0.55, y0:y0+0.05, y1:y0+0.16, topF:topF, botF:0.4});
       body.prof.forEach(function(p,i){
-        sts.push({ z:p[0]*L/2, hw:W*0.5*(body.wp? body.wp[i]:0.95), y0:y0, y1:0.24+p[1]*(H-0.24), exp:exp });
+        sts.push({ z:p[0]*L/2, hw:W*0.5*(body.wp? body.wp[i]:0.95), y0:y0, y1:0.24+p[1]*(H-0.24), topF:topF, botF:0.52 });
       });
-      sts.push({z:l[0]*L/2+0.07, hw:W*0.5*wl*0.6, y0:y0+0.05, y1:y0+0.17, exp:exp});
+      sts.push({z:l[0]*L/2+0.07, hw:W*0.5*wl*0.55, y0:y0+0.05, y1:y0+0.16, topF:topF, botF:0.4});
       return sts;
     }
-    /* グリーンハウス: 前後で幅が絞れる、丸い断面のキャビン */
+    /* グリーンハウス: 上へ行くほど内側へ倒れる（タンブルホーム）キャビン */
     function cabStations(body){
       var L=body.L, H=body.H, W=body.Wd, cab=body.cab;
       var beltY=0.24+0.60*(H-0.24);
@@ -1140,16 +1157,27 @@
       var sts=[];
       for(var i=0;i<zr.length;i++){
         sts.push({ z:(cab[0]+zr[i]*(cab[1]-cab[0]))*L/2, hw:W*(body.cabW||0.76)*0.5*wt[i],
-          y0:beltY-0.14, y1:beltY+tf[i]*(H-beltY), exp:body.crnd||2.4 });
+          y0:beltY-0.14, y1:beltY+tf[i]*(H-beltY), topF:0.55, botF:0.62 });
       }
       return sts;
     }
-    /* ルーフ: キャビン上面に沿う塗装パネル */
+    /* ルーフ: キャビン上面を覆う塗装パネル */
     function roofStations(body){
       var sts=cabStations(body), out=[];
       [1,2,3,4].forEach(function(i){ var s=sts[i];
-        out.push({z:s.z, hw:s.hw*0.96, y0:s.y1-0.055, y1:s.y1+0.014, exp:2.6}); });
+        out.push({z:s.z, hw:s.hw*1.0, y0:s.y1-0.055, y1:s.y1+0.016, topF:0.45, botF:0.9}); });
       return out;
+    }
+    /* シルエット上の高さ（ライト類の位置決め用） */
+    function profY(body, zn){
+      var p=body.prof;
+      for(var i=0;i<p.length-1;i++){
+        if(zn>=p[i][0] && zn<=p[i+1][0] && p[i+1][0]>p[i][0]){
+          var t=(zn-p[i][0])/(p[i+1][0]-p[i][0]);
+          return 0.24+(p[i][1]+(p[i+1][1]-p[i][1])*t)*(body.H-0.24);
+        }
+      }
+      return 0.24+p[p.length-1][1]*(body.H-0.24);
     }
     var NUMTEX={};
     function numberTexture(num, color){
@@ -1167,240 +1195,494 @@
       var body=bodyById(build.body);
       var paint=PARTS.paint[build.paint], wheel=PARTS.wheel[build.wheel], tire=PARTS.tire[build.tire],
           wing=PARTS.wing[build.wing], front=PARTS.front[build.front], muff=PARTS.muffler[build.muffler],
-          eng=PARTS.engine[build.engine];
+          eng=PARTS.engine[build.engine], brakePart=PARTS.brake[build.brake], suspPart=PARTS.susp[build.susp],
+          seatPart=PARTS.seat[build.seat];
       var grp=new THREE.Group();
-      var paintMat=new THREE.MeshPhysicalMaterial({ color:paint.color, roughness:paint.fin*0.5+0.2, metalness:0.45, clearcoat:0.35, clearcoatRoughness:0.35, envMapIntensity:0.6 });
-      var glassMat=new THREE.MeshPhysicalMaterial({ color:0x111a28, roughness:0.18, metalness:0.35, clearcoat:0.6, envMapIntensity:1.0 });
+      var paintMat=new THREE.MeshPhysicalMaterial({ color:paint.color, roughness:paint.fin*0.38+0.14, metalness:0.5, clearcoat:0.75, clearcoatRoughness:0.25, envMapIntensity:0.9 });
+      var glassMat=new THREE.MeshPhysicalMaterial({ color:0x0d1622, roughness:0.1, metalness:0.2, clearcoat:1.0, clearcoatRoughness:0.08, envMapIntensity:1.2 });
       var blackMat=stdMat(0x14161a,0.8,0.2);
+      var darkTrim=stdMat(0x191c20,0.85,0.1);
+      var carbonMat=stdMat(0x17181c,0.55,0.35);
+      var chromeMat=stdMat(0xd8dde3,0.22,1);
       var L=body.L, W=body.Wd, H=body.H;
-      /* 下半身（断面ロフト） */
-      var lower=new THREE.Mesh(loftGeo(bodyStations(body), 18), paintMat);
+      var modern=!!body.modern;
+      var beltY=0.24+0.60*(H-0.24);
+      var cab=body.cab, cabL=(cab[1]-cab[0])*L/2, cabMidZ=(cab[0]+cab[1])*L/4;
+      /* 小物ヘルパー */
+      function bx(w,h,d,mat,x,y,z,rx,ry,rz){
+        var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+        m.position.set(x,y,z);
+        if(rx) m.rotation.x=rx; if(ry) m.rotation.y=ry; if(rz) m.rotation.z=rz;
+        return m;
+      }
+      function cyl(rt,rb,h,mat,x,y,z,rx,ry,rz,seg){
+        var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||14), mat);
+        m.position.set(x,y,z);
+        if(rx) m.rotation.x=rx; if(ry) m.rotation.y=ry; if(rz) m.rotation.z=rz;
+        return m;
+      }
+      /* ===== 下半身（断面ロフト） ===== */
+      var lower=new THREE.Mesh(loftGeo(bodyStations(body)), paintMat);
       lower.castShadow=true; grp.add(lower);
-      /* グリーンハウス（断面ロフト） */
-      var cab=body.cab, cabL=(cab[1]-cab[0])*L/2;
-      var cabMesh=new THREE.Mesh(loftGeo(cabStations(body), 16), glassMat);
+      /* ===== グリーンハウス（断面ロフト） ===== */
+      var cabMesh=new THREE.Mesh(loftGeo(cabStations(body)), glassMat);
       cabMesh.castShadow=true; grp.add(cabMesh);
       /* ルーフ（塗装パネル。オープン系は付けない） */
       if(body.id!=='road' && body.id!=='buggy'){
-        var roof=new THREE.Mesh(loftGeo(roofStations(body), 14), paintMat);
+        var roof=new THREE.Mesh(loftGeo(roofStations(body)), modern? glassMat : paintMat);
         roof.castShadow=true; grp.add(roof);
+        /* シャークフィンアンテナ */
+        if(body.id!=='classic' && body.id!=='retro'){
+          var fin2=bx(0.024,0.075,0.15, paintMat, 0, H+0.028, cab[0]*L/2+cabL*0.16, -0.15);
+          grp.add(fin2);
+        }
+      }
+      /* Bピラー（塗装色の柱でガラスを分割する） */
+      if(body.id!=='road' && body.id!=='buggy'){
+        [-1,1].forEach(function(s){
+          var pil=bx(0.03, H-beltY-0.06, 0.055, paintMat, s*(W*(body.cabW||0.76)*0.5-0.012), beltY+(H-beltY)*0.42, cabMidZ);
+          grp.add(pil);
+        });
       }
       /* ラリー: ルーフスクープ */
       if(body.id==='rally'||body.id==='buggy'){
-        var scoop=new THREE.Mesh(new THREE.BoxGeometry(W*0.3,0.09,cabL*0.2), blackMat);
-        scoop.position.set(0,H+0.05,(cab[0]+cab[1])*L/4+cabL*0.3); grp.add(scoop);
+        grp.add(bx(W*0.3,0.09,cabL*0.2, blackMat, 0,H+0.05,cabMidZ+cabL*0.3));
       }
       /* ピックアップ/軽トラ: 荷台 */
-      if(body.id==='pickup'||body.id==='keitruck'){
-        var bed=new THREE.Mesh(new THREE.BoxGeometry(W*0.9,0.3,L*0.34), blackMat);
-        bed.position.set(0,0.24+0.52*(H-0.24),-L*0.3); grp.add(bed);
+      if(body.id==='pickup'||body.id==='keitruck'||body.id==='evpickup'){
+        grp.add(bx(W*0.9,0.3,L*0.34, blackMat, 0,0.24+0.52*(H-0.24),-L*0.3));
+        [-1,1].forEach(function(s){ grp.add(bx(0.04,0.34,L*0.34, paintMat, s*W*0.46, 0.24+0.55*(H-0.24), -L*0.3)); });
       }
-      /* ヘッドライト/テール */
-      var hlMat=new THREE.MeshStandardMaterial({color:0xdff2ff, emissive:0xbfe4ff, emissiveIntensity:1.4, roughness:0.2});
-      [-1,1].forEach(function(s){
-        var hl=new THREE.Mesh(new THREE.BoxGeometry(W*0.26,0.09,0.05), hlMat);
-        hl.position.set(s*W*0.3, 0.62, L/2+0.03); grp.add(hl);
-      });
-      var tl=new THREE.Mesh(new THREE.BoxGeometry(W*0.8,0.07,0.04),
+      /* ===== フロントまわり ===== */
+      var noseY=profY(body, 0.88), hlY=noseY-0.11;
+      var raceFace=(body.cat==='GT'||body.id==='super'||body.id==='proto'||body.id==='nascar');
+      if(body.id==='classic'||body.id==='retro'){
+        /* 丸目2灯 */
+        [-1,1].forEach(function(s){
+          var ring=new THREE.Mesh(new THREE.TorusGeometry(0.082,0.014,8,20), chromeMat);
+          ring.position.set(s*W*0.3, hlY+0.03, L/2+0.045); grp.add(ring);
+          var lamp=cyl(0.075,0.075,0.05, new THREE.MeshStandardMaterial({color:0xfff3cf, emissive:0xffe9a8, emissiveIntensity:1.5, roughness:0.25}), s*W*0.3, hlY+0.03, L/2+0.03, Math.PI/2,0,0, 18);
+          grp.add(lamp);
+        });
+      } else if(modern){
+        /* 一文字LEDライトバー（現代デザイン: 左右をつなぐ細い光の帯） */
+        grp.add(bx(W*0.94,0.075,0.045, carbonMat, 0, hlY+0.02, L/2+0.02));
+        var bar=new THREE.Mesh(new THREE.BoxGeometry(W*0.9,0.038,0.025),
+          new THREE.MeshStandardMaterial({color:0xeaf6ff, emissive:0xcfeaff, emissiveIntensity:2.8, roughness:0.2}));
+        bar.position.set(0, hlY+0.02, L/2+0.045); grp.add(bar);
+        [-1,1].forEach(function(s){
+          grp.add(bx(0.03,0.038,0.13, new THREE.MeshStandardMaterial({color:0xeaf6ff, emissive:0xcfeaff, emissiveIntensity:2.4}), s*W*0.455, hlY+0.02, L/2-0.035));
+        });
+      } else {
+        /* ヘッドライト（ハウジング＋レンズ＋プロジェクター2眼＋DRL） */
+        [-1,1].forEach(function(s){
+          var hg=new THREE.Group();
+          hg.add(bx(W*0.25,0.095,0.06, carbonMat, 0,0,0));
+          var lens=bx(W*0.235,0.07,0.02, new THREE.MeshStandardMaterial({color:0xdff2ff, emissive:0xbfe4ff, emissiveIntensity:1.1, roughness:0.15}), 0,0.004,0.026);
+          hg.add(lens);
+          [-0.27,0.2].forEach(function(fr){
+            var pr=cyl(0.026,0.026,0.02, new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xeaf6ff, emissiveIntensity:2.2}), fr*W*0.25, 0.004, 0.04, Math.PI/2,0,0, 12);
+            hg.add(pr);
+          });
+          var drl=bx(W*0.21,0.016,0.012, new THREE.MeshStandardMaterial({color:0xcfeaff, emissive:0x9fd4ff, emissiveIntensity:2.6}), 0, 0.036, 0.036);
+          hg.add(drl);
+          hg.position.set(s*W*0.315, hlY, L/2+0.015);
+          hg.rotation.y=-s*0.13;
+          grp.add(hg);
+          /* ウインカー */
+          grp.add(bx(0.09,0.03,0.03, new THREE.MeshStandardMaterial({color:0xcc6a00, emissive:0xff8c1a, emissiveIntensity:0.9}), s*W*0.36, hlY-0.11, L/2+0.03));
+        });
+      }
+      /* グリル＋バンパーインテーク */
+      if(raceFace){
+        grp.add(bx(W*0.62,0.13,0.05, carbonMat, 0, 0.33, L/2+0.03));
+        grp.add(bx(W*0.4,0.05,0.04, carbonMat, 0, noseY-0.02, L/2+0.01));
+      } else if(modern){
+        /* グリルレス: 閉じたスムーズパネル＋細い下部インテーク（EVの顔） */
+        grp.add(bx(W*0.52,0.13,0.03, stdMat(0x101318,0.25,0.6), 0, hlY-0.15, L/2+0.028));
+        grp.add(bx(W*0.62,0.07,0.045, carbonMat, 0, 0.30, L/2+0.03));
+      } else if(body.id!=='classic' && body.id!=='retro'){
+        var grille=bx(W*0.5,0.12,0.045, carbonMat, 0, hlY-0.16, L/2+0.035); grp.add(grille);
+        for(var gs=0;gs<3;gs++) grp.add(bx(W*0.48,0.014,0.012, chromeMat, 0, hlY-0.20+gs*0.04, L/2+0.062));
+        grp.add(bx(W*0.68,0.11,0.05, carbonMat, 0, 0.30, L/2+0.03));
+        /* フォグ */
+        [-1,1].forEach(function(s){
+          grp.add(cyl(0.032,0.032,0.03, new THREE.MeshStandardMaterial({color:0xfff6cc, emissive:0xffeebb, emissiveIntensity:1.2}), s*W*0.38, 0.30, L/2+0.055, Math.PI/2,0,0, 12));
+        });
+      }
+      /* フロントナンバー（一般車のみ） */
+      if(!raceFace && body.cat==='一般'){
+        grp.add(bx(0.33,0.165,0.012, stdMat(0xe8eaec,0.5,0.1), 0, 0.44, L/2+0.062));
+      }
+      /* ===== リアまわり ===== */
+      var tailY=profY(body,-0.88)-0.07;
+      var tl=new THREE.Mesh(new THREE.BoxGeometry(modern?W*0.94:W*0.8, modern?0.045:0.07, 0.04),
         new THREE.MeshStandardMaterial({color:0x550000, emissive:0xff2233, emissiveIntensity:1.2}));
-      tl.position.set(0,0.68,-L/2-0.03); grp.add(tl);
-      /* ホイール */
+      tl.position.set(0,tailY,-L/2-0.03); grp.add(tl);
+      [-1,1].forEach(function(s){
+        grp.add(bx(0.1,0.028,0.02, new THREE.MeshStandardMaterial({color:0x660000, emissive:0xdd1122, emissiveIntensity:0.8}), s*W*0.4, tailY-0.16, -L/2-0.035));
+      });
+      /* リアのナンバープレート */
+      grp.add(bx(0.34,0.17,0.012, stdMat(0xe8eaec,0.5,0.1), 0, tailY-0.24, -L/2-0.045));
+      /* ディフューザー / バンパーバランス */
+      if(raceFace || body.cat==='スポーツ' || body.id==='rally'){
+        grp.add(bx(W*0.66,0.11,0.16, carbonMat, 0, 0.235, -L/2-0.02));
+        for(var df2=-1.5;df2<=1.5;df2++) grp.add(bx(0.016,0.1,0.15, carbonMat, df2*W*0.14, 0.235, -L/2-0.02));
+      } else {
+        grp.add(bx(W*0.7,0.09,0.06, darkTrim, 0, 0.24, -L/2-0.01));
+      }
+      /* ===== サイドまわり ===== */
+      var wz=L*0.33, wr=body.wheelR, tw=tire.tw||0.21;
+      /* サイドミラー */
+      if(body.id!=='buggy'){
+        [-1,1].forEach(function(s){
+          var mz=cab[1]*L/2-0.14;
+          if(modern){
+            /* カメラミラー（細いアーム＋小さなカメラポッド） */
+            grp.add(bx(0.1,0.016,0.03, paintMat, s*W*0.45, beltY+0.05, mz));
+            grp.add(bx(0.05,0.055,0.095, paintMat, s*W*0.49, beltY+0.05, mz));
+            grp.add(bx(0.02,0.03,0.05, glassMat, s*W*0.49, beltY+0.05, mz-0.052));
+          } else {
+            grp.add(bx(0.13,0.028,0.045, paintMat, s*W*0.44, beltY+0.03, mz));
+            grp.add(bx(0.075,0.095,0.14, paintMat, s*W*0.485, beltY+0.06, mz));
+            grp.add(bx(0.06,0.07,0.012, glassMat, s*W*0.485, beltY+0.06, mz-0.072));
+          }
+        });
+      }
+      /* ドアハンドル＋給油口（現代デザインはフラッシュ＝埋め込み式ハンドル） */
+      [-1,1].forEach(function(s){
+        [0.66,0.34].forEach(function(f){
+          if(modern) grp.add(bx(0.014,0.018,0.13, darkTrim, s*W*0.458, beltY-0.07, (cab[0]+(cab[1]-cab[0])*f)*L/2));
+          else grp.add(bx(0.028,0.024,0.11, chromeMat, s*W*0.462, beltY-0.07, (cab[0]+(cab[1]-cab[0])*f)*L/2));
+        });
+      });
+      var cap1=new THREE.Mesh(new THREE.CircleGeometry(0.045,14), darkTrim);
+      cap1.position.set(W*0.465, profY(body,-0.55)-0.12, -L*0.27); cap1.rotation.y=Math.PI/2; grp.add(cap1);
+      /* サイドスカート（ロッカーパネル） */
+      [-1,1].forEach(function(s){
+        grp.add(bx(0.055,0.1,wz*1.8, darkTrim, s*W*0.44, 0.205, 0));
+      });
+      /* ===== ホイール（タイヤ断面＋リム＋スポーク＋ブレーキ） ===== */
       var wheels=[];
-      var wz=L*0.33, wx=W/2-0.02, wr=body.wheelR, tw=tire.tw||0.21;
-      [[-wx,-wz],[wx,-wz],[-wx,wz],[wx,wz]].forEach(function(p,wi){
+      var wx=W/2-0.02;
+      var calColor= brakePart.d.brk>=0.2?0xd8232f : (brakePart.d.brk>=0.1?0xe8a00c : 0x848b94);
+      var calMat=stdMat(calColor,0.4,0.4);
+      var rimMat=stdMat(wheel.style.color,0.3,0.9);
+      var tireMat=stdMat(0x121317,0.94,0);
+      var tPts=[];
+      [[0.78,-0.5],[0.92,-0.49],[0.99,-0.32],[1,-0.1],[1,0.1],[0.99,0.32],[0.92,0.49],[0.78,0.5]].forEach(function(p){
+        tPts.push(new THREE.Vector2(wr*p[0], tw*p[1]));
+      });
+      var tireGeo=new THREE.LatheGeometry(tPts, 26);
+      var discGeo=new THREE.CylinderGeometry(wr*0.52,wr*0.52,tw*0.45,20);
+      var spokeN=wheel.style.spokes||0;
+      var spokeCnt= spokeN===0?0 : (spokeN>8? spokeN : spokeN);
+      var spokeGeo= spokeN>8? new THREE.BoxGeometry(tw*0.15, wr*0.6, wr*0.07) : new THREE.BoxGeometry(tw*0.16, wr*0.6, wr*0.18);
+      [[-wx,-wz],[wx,-wz],[-wx,wz],[wx,wz]].forEach(function(p){
         var wg=new THREE.Group();
         var spin=new THREE.Group(); wg.add(spin);
         wg.userData.spin=spin; wg.userData.side=p[0]>0?1:-1;
-        var tm=new THREE.Mesh(new THREE.CylinderGeometry(wr,wr,tw,24), stdMat(0x121317,0.94,0));
+        var tm=new THREE.Mesh(tireGeo, tireMat);
         tm.rotation.z=Math.PI/2; tm.castShadow=true; spin.add(tm);
-        var disc=new THREE.Mesh(new THREE.CylinderGeometry(wr*0.52,wr*0.52,tw+0.015,18), stdMat(0x9aa2ac,0.3,0.9));
-        disc.rotation.z=Math.PI/2; spin.add(disc);
-        var rim=new THREE.Mesh(new THREE.CylinderGeometry(wr*0.62,wr*0.62,tw+0.02,18), stdMat(wheel.style.color,0.32,0.9));
-        rim.rotation.z=Math.PI/2; spin.add(rim);
-        if(wheel.style.spokes>0){
-          var n=Math.min(wheel.style.spokes,7);
-          for(var si=0;si<n;si++){
-            var sp=new THREE.Mesh(new THREE.BoxGeometry(tw+0.03, wr*0.5, wr*0.13), stdMat(0x14161a,0.5,0.6));
-            sp.rotation.x=si*Math.PI/n; spin.add(sp);
+        /* リムバレル */
+        var barrel=cyl(wr*0.68,wr*0.68,tw*0.84, rimMat, 0,0,0, 0,0,Math.PI/2, 22);
+        spin.add(barrel);
+        /* 奥の暗い受け（スポークを引き立てる） */
+        var back=new THREE.Mesh(new THREE.CircleGeometry(wr*0.66,22), stdMat(0x0b0c0e,0.95,0));
+        back.rotation.y=Math.PI/2; back.position.x=-tw*0.1; spin.add(back);
+        /* ブレーキディスク */
+        var disc=new THREE.Mesh(discGeo, stdMat(0x767d85,0.35,0.9));
+        disc.rotation.z=Math.PI/2; disc.position.x=tw*0.02; spin.add(disc);
+        /* リムリップ（外周リング） */
+        var lip=new THREE.Mesh(new THREE.TorusGeometry(wr*0.64, wr*0.05, 8, 24), rimMat);
+        lip.rotation.y=Math.PI/2; lip.position.x=tw*0.42; spin.add(lip);
+        if(spokeN===0){
+          /* 鉄チン/ディッシュ面 */
+          var face=new THREE.Mesh(new THREE.CircleGeometry(wr*0.63,22), rimMat);
+          face.rotation.y=Math.PI/2; face.position.x=tw*0.4; spin.add(face);
+          for(var hn=0;hn<5;hn++){
+            var hole=cyl(0.028,0.028,0.02, blackMat, tw*0.41, Math.cos(hn/5*Math.PI*2)*wr*0.34, Math.sin(hn/5*Math.PI*2)*wr*0.34, 0,0,Math.PI/2, 10);
+            spin.add(hole);
+          }
+        } else {
+          for(var si=0;si<spokeCnt;si++){
+            var hold=new THREE.Group(); hold.rotation.x=si*Math.PI*2/spokeCnt;
+            var sp=new THREE.Mesh(spokeGeo, rimMat);
+            sp.position.set(tw*0.38, wr*0.31, 0); hold.add(sp); spin.add(sp);
+          }
+          if(spokeN>8){
+            var ring2=new THREE.Mesh(new THREE.TorusGeometry(wr*0.42, 0.014, 6, 22), rimMat);
+            ring2.rotation.y=Math.PI/2; ring2.position.x=tw*0.38; spin.add(ring2);
           }
         }
-        var cal=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.16,0.1), stdMat(0xd8232f,0.4,0.4));
-        cal.position.set(p[0]>0?0.05:-0.05, 0.08, 0); wg.add(cal);
+        /* ハブ */
+        spin.add(cyl(wr*0.17,wr*0.17,tw*0.3, rimMat, tw*0.36,0,0, 0,0,Math.PI/2, 14));
+        /* キャリパー（回転しない側） */
+        var cal=bx(0.07,0.17,0.11, calMat, tw*0.05, wr*0.3, -wr*0.34);
+        wg.add(cal);
         wg.position.set(p[0], wr, p[1]);
         if(p[0]<0) wg.rotation.y=Math.PI;
         grp.add(wg); wheels.push(wg);
       });
       grp.userData.wheels=wheels;
-      /* ===== ボディごとの作り分け（形の「被り」をなくす専用パーツ） ===== */
-      var darkTrim=stdMat(0x191c20,0.85,0.1);
-      /* ホイールアーチトリム（全車） */
+      /* ホイールハウス（黒い内側）＋アーチ */
+      var wellMat=stdMat(0x0a0b0d,0.96,0);
+      var clad=(body.id==='suv'||body.id==='buggy'||body.id==='pickup'||body.id==='rally'||body.id==='keitruck'||body.id==='coupesuv'||body.id==='evpickup');
       [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(sg){
-        var arch=new THREE.Mesh(new THREE.TorusGeometry(wr+(body.id==='classic'?0.08:0.055), body.id==='classic'?0.055:0.042, 8, 18, Math.PI), darkTrim);
-        arch.position.set(sg[0]*(W/2-0.02), wr, sg[1]*wz);
+        var well=new THREE.Mesh(new THREE.CircleGeometry(wr*1.17,22), wellMat);
+        well.position.set(sg[0]*(W/2+0.004), wr, sg[1]*wz);
+        well.rotation.y=sg[0]>0?Math.PI/2:-Math.PI/2; grp.add(well);
+        var arch=new THREE.Mesh(new THREE.TorusGeometry(wr+(body.id==='classic'?0.08:0.055), body.id==='classic'?0.05:0.038, 8, 18, Math.PI), clad?darkTrim:paintMat);
+        arch.position.set(sg[0]*(W/2+0.006), wr, sg[1]*wz);
         arch.rotation.y=Math.PI/2; grp.add(arch);
       });
+      /* ===== ボディごとの作り分け（専用パーツ） ===== */
       /* クラシック: クロームバンパー */
       if(body.id==='classic'){
         [-1,1].forEach(function(s){
-          var bp=new THREE.Mesh(new THREE.BoxGeometry(W*0.96,0.11,0.14), stdMat(0xd8dde3,0.25,1));
-          bp.position.set(0,0.34,s*(L/2+0.05)); grp.add(bp);
+          grp.add(bx(W*0.96,0.11,0.14, chromeMat, 0,0.34,s*(L/2+0.05)));
         });
       }
       /* スーパーカー/プロトタイプ: サイドインテーク＋デッキルーバー */
       if(body.id==='super'||body.id==='proto'){
         [-1,1].forEach(function(s){
-          var ink=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.16,L*0.16), blackMat);
-          ink.position.set(s*(W/2-0.01),0.55,-L*0.18); grp.add(ink);
+          grp.add(bx(0.05,0.16,L*0.16, blackMat, s*(W/2-0.01),0.55,-L*0.18));
         });
         for(var lv=0;lv<4;lv++){
-          var lb=new THREE.Mesh(new THREE.BoxGeometry(W*0.44,0.02,0.09), blackMat);
-          lb.position.set(0,0.24+0.58*(H-0.24)+0.03,-L*0.30+lv*0.13); lb.rotation.x=0.5; grp.add(lb);
+          grp.add(bx(W*0.44,0.02,0.09, blackMat, 0,0.24+0.58*(H-0.24)+0.03,-L*0.30+lv*0.13, 0.5));
         }
       }
       /* GT/NASCAR/プロトタイプ: サイドスカート */
       if(body.id==='gt'||body.id==='nascar'||body.id==='proto'){
         [-1,1].forEach(function(s){
-          var sk=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.09,L*0.6), blackMat);
-          sk.position.set(s*(W/2-0.02),0.2,0); grp.add(sk);
+          grp.add(bx(0.05,0.09,L*0.6, blackMat, s*(W/2-0.02),0.2,0));
         });
       }
       /* プロトタイプ: シャークフィン */
       if(body.id==='proto'){
-        var fin=new THREE.Mesh(new THREE.BoxGeometry(0.035,0.3,L*0.3), paintMat);
-        fin.position.set(0,H*0.82,-L*0.3); fin.rotation.x=0.06; grp.add(fin);
+        grp.add(bx(0.035,0.3,L*0.3, paintMat, 0,H*0.82,-L*0.3, 0.06));
       }
       /* マッスル/GT: ボンネットスクープ */
       if(body.id==='muscle'||body.id==='gt'){
-        var hs2=new THREE.Mesh(new THREE.BoxGeometry(W*0.34,0.05,L*0.14), blackMat);
-        hs2.position.set(0,0.24+0.60*(H-0.24)+0.02,L*0.22); grp.add(hs2);
+        grp.add(bx(W*0.34,0.05,L*0.14, blackMat, 0,0.24+0.60*(H-0.24)+0.02,L*0.22));
       }
       /* ワゴン/SUV/ミニバン: ルーフレール */
       if(body.id==='wagon'||body.id==='suv'||body.id==='minivan'){
         [-1,1].forEach(function(s){
-          var rail=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.045,cabL*0.8), blackMat);
-          rail.position.set(s*W*(body.cabW||0.76)*0.32, H+0.03, (cab[0]+cab[1])*L/4); grp.add(rail);
+          grp.add(bx(0.045,0.045,cabL*0.8, blackMat, s*W*(body.cabW||0.76)*0.32, H+0.03, cabMidZ));
         });
       }
       /* バギー: ロールケージ＋スペアタイヤ */
       if(body.id==='buggy'){
         var cageMat=stdMat(0x2b2f36,0.5,0.7);
         [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(sg){
-          var post=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.62,8), cageMat);
-          post.position.set(sg[0]*W*0.3,0.85,sg[1]*L*0.14); grp.add(post);
+          grp.add(cyl(0.035,0.035,0.62, cageMat, sg[0]*W*0.3,0.85,sg[1]*L*0.14, 0,0,0, 8));
         });
         [-1,1].forEach(function(s){
-          var bar=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,L*0.3,8), cageMat);
-          bar.rotation.x=Math.PI/2; bar.position.set(s*W*0.3,1.16,0); grp.add(bar);
+          grp.add(cyl(0.035,0.035,L*0.3, cageMat, s*W*0.3,1.16,0, Math.PI/2,0,0, 8));
         });
-        var spare=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,0.16,16), stdMat(0x121317,0.94,0));
-        spare.rotation.x=Math.PI/2; spare.position.set(0,0.62,-L/2-0.08); grp.add(spare);
+        grp.add(cyl(0.3,0.3,0.16, tireMat, 0,0.62,-L/2-0.08, Math.PI/2,0,0, 16));
       }
       /* ラリー: マッドフラップ */
       if(body.id==='rally'){
         [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(sg){
-          var flap=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.22,0.3), blackMat);
-          flap.position.set(sg[0]*(W/2-0.02), 0.22, sg[1]*wz-(wr+0.15)); grp.add(flap);
+          grp.add(bx(0.03,0.22,0.3, blackMat, sg[0]*(W/2-0.02), 0.22, sg[1]*wz-(wr+0.15)));
         });
       }
-      /* ウイング */
+      /* NASCAR: ルーフフラップ＋ウィンドウネット風 */
+      if(body.id==='nascar'){
+        grp.add(bx(0.3,0.02,0.2, carbonMat, -W*0.15, H+0.005, cabMidZ-0.2, 0,0,0.1));
+        grp.add(bx(0.02,0.3,0.5, stdMat(0x8a1f2d,0.7,0.1), -(W*(body.cabW||0.76)*0.5-0.01), beltY+0.22, cabMidZ));
+      }
+      /* ===== ウイング ===== */
       var wst=wing.style;
       if(wst!=='none'){
         var wgGroup=new THREE.Group();
         var bladeW=W*(wst==='big'?1.04:0.9), bladeY=H*(wst==='roof'?1.04:0.98), bladeZ=-L/2+0.12;
         if(wst==='duck'||wst==='lip'){ bladeY=0.24+0.62*(H-0.24); }
         if(wst==='nascar'){ bladeY=0.24+0.68*(H-0.24); }
-        var blade=new THREE.Mesh(new THREE.BoxGeometry(bladeW, 0.045, wst==='nascar'?0.34:0.26), blackMat);
-        blade.position.set(0, bladeY+0.16, bladeZ); blade.rotation.x=wst==='nascar'?-0.5:-0.12; blade.castShadow=true; wgGroup.add(blade);
+        var blade=bx(bladeW, 0.045, wst==='nascar'?0.34:0.26, carbonMat, 0, bladeY+0.16, bladeZ, wst==='nascar'?-0.5:-0.12);
+        blade.castShadow=true; wgGroup.add(blade);
         if(wst!=='duck'&&wst!=='lip'&&wst!=='roof'){
           [-1,1].forEach(function(s){
-            var pil=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.17,0.2), blackMat);
-            pil.position.set(s*bladeW*0.3, bladeY+0.07, bladeZ); wgGroup.add(pil);
-            var ep=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.14,0.3), blackMat);
-            ep.position.set(s*(bladeW/2-0.01), bladeY+0.16, bladeZ); wgGroup.add(ep);
+            wgGroup.add(bx(0.05, wst==='swan'?0.24:0.17, 0.2, carbonMat, s*bladeW*0.3, bladeY+0.07, bladeZ));
+            wgGroup.add(bx(0.03,0.14,0.3, carbonMat, s*(bladeW/2-0.01), bladeY+0.16, bladeZ));
           });
         }
         if(wst==='rally'){ var b2=blade.clone(); b2.position.y-=0.13; b2.position.z-=0.05; wgGroup.add(b2); }
         grp.add(wgGroup);
       }
-      /* フロントエアロ */
+      /* ===== フロントエアロ ===== */
       var fst=front.style;
       if(fst==='lip'||fst==='splitter'||fst==='gt'){
-        var lip=new THREE.Mesh(new THREE.BoxGeometry(W*(fst==='lip'?0.9:1.0), 0.05, fst==='lip'?0.22:0.4), blackMat);
-        lip.position.set(0, 0.17, L/2+0.08); grp.add(lip);
+        grp.add(bx(W*(fst==='lip'?0.9:1.0), 0.05, fst==='lip'?0.22:0.4, carbonMat, 0, 0.17, L/2+0.08));
       }
       if(fst==='canard'||fst==='gt'){
         [-1,1].forEach(function(s){
-          var cn=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.03,0.3), blackMat);
-          cn.position.set(s*(W/2-0.05), 0.52, L/2-0.05); cn.rotation.y=s*0.4; grp.add(cn);
+          grp.add(bx(0.2,0.03,0.3, carbonMat, s*(W/2-0.05), 0.52, L/2-0.05, 0, s*0.4));
         });
       }
       if(fst==='lights'){
         var pod=new THREE.Group();
         for(var li2=0;li2<4;li2++){
-          var lamp=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.075,0.06,12),
-            new THREE.MeshStandardMaterial({color:0xfff6cc, emissive:0xffeebb, emissiveIntensity:1.6}));
-          lamp.rotation.x=Math.PI/2; lamp.position.set((li2-1.5)*0.19, 0, 0); pod.add(lamp);
+          var lamp2=cyl(0.075,0.075,0.06, new THREE.MeshStandardMaterial({color:0xfff6cc, emissive:0xffeebb, emissiveIntensity:1.6}), (li2-1.5)*0.19, 0, 0, Math.PI/2,0,0, 12);
+          pod.add(lamp2);
         }
         pod.position.set(0, 0.78, L/2+0.06); grp.add(pod);
       }
       if(fst==='bull'){
-        var bull=new THREE.Mesh(new THREE.BoxGeometry(W*0.7,0.4,0.1), stdMat(0x2b2f36,0.5,0.8));
-        bull.position.set(0,0.45,L/2+0.08); grp.add(bull);
+        grp.add(bx(W*0.7,0.4,0.1, stdMat(0x2b2f36,0.5,0.8), 0,0.45,L/2+0.08));
+        grp.add(cyl(0.035,0.035,W*0.7, stdMat(0x2b2f36,0.5,0.8), 0,0.62,L/2+0.1, 0,0,Math.PI/2, 10));
       }
-      /* マフラー */
-      var exMat=stdMat(0xd8dde3,0.2,1);
+      /* ===== マフラー（サイレンサー＋テール） ===== */
+      var exMat=chromeMat;
+      grp.add(cyl(0.085,0.085,0.34, stdMat(0x565d66,0.4,0.9), 0, 0.26, -L/2+0.3, Math.PI/2,0,0, 12));
       var tips=muff.tips, tipPos=[];
       if(tips===1) tipPos=[muff.name.indexOf('センター')>=0?0:-W*0.28];
       else if(tips===2) tipPos=[-W*0.3,W*0.3];
       else tipPos=[-W*0.36,-W*0.22,W*0.22,W*0.36];
       if(muff.name.indexOf('サイド')>=0) tipPos=[W*0.52];
+      var tipR= muff.name.indexOf('砲弾')>=0? 0.075 : 0.05;
       tipPos.forEach(function(tx){
-        var ex=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.055,0.22,12), exMat);
-        if(muff.name.indexOf('サイド')>=0){ ex.rotation.z=Math.PI/2; ex.position.set(tx,0.3,L*0.1); }
-        else { ex.rotation.x=Math.PI/2; ex.position.set(tx,0.3,-L/2-0.08); }
-        grp.add(ex);
+        if(muff.name.indexOf('サイド')>=0){ grp.add(cyl(tipR,tipR+0.005,0.22, exMat, tx,0.3,L*0.1, 0,0,Math.PI/2, 12)); }
+        else { grp.add(cyl(tipR,tipR+0.005,0.22, exMat, tx,0.3,-L/2-0.08, Math.PI/2,0,0, 12)); }
       });
-      /* ゼッケン */
+      /* ===== ゼッケン ===== */
       var num=opts.number||7;
       var plateMat=new THREE.MeshBasicMaterial({map:numberTexture(num,'#c8102e'), transparent:false});
       [-1,1].forEach(function(s){
-        var pl=new THREE.Mesh(new THREE.CircleGeometry(0.3,24), plateMat);
-        pl.position.set(s*(W/2+0.045), 0.72, 0.1); pl.rotation.y=s*Math.PI/2; grp.add(pl);
+        var pl=new THREE.Mesh(new THREE.CircleGeometry(0.26,24), plateMat);
+        pl.position.set(s*(W/2+0.045), 0.7, 0.1); pl.rotation.y=s*Math.PI/2; grp.add(pl);
       });
-      /* ===== 中身（中を見る用） ===== */
+      /* ================= 中身（中を見る用） ================= */
       var inner=new THREE.Group(); inner.name='inner'; inner.visible=false;
       var frameMat=stdMat(0x232830,0.6,0.6);
+      var steelMat=stdMat(0x3a4048,0.45,0.8);
+      /* フロアパン＋フレームレール＋トンネル */
+      inner.add(bx(W*0.8,0.05,L*0.86, frameMat, 0,0.30,0));
       [-1,1].forEach(function(s){
-        var rail=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.14,L*0.92), frameMat);
-        rail.position.set(s*W*0.3,0.3,0); inner.add(rail);
+        inner.add(bx(0.09,0.14,L*0.92, frameMat, s*W*0.3,0.3,0));
+        inner.add(bx(0.07,0.3,0.09, frameMat, s*W*0.3,0.45,L*0.3));
+        inner.add(bx(0.07,0.3,0.09, frameMat, s*W*0.3,0.45,-L*0.3));
       });
-      var engScale=0.7+ (eng.d.ps/800)*0.6;
+      if(body.drive!=='MR') inner.add(bx(0.24,0.13,L*0.5, frameMat, 0,0.37,-L*0.02));
+      /* ラジエーター＋ファン */
+      if(body.drive!=='MR'){
+        inner.add(bx(W*0.6,0.36,0.06, stdMat(0x14161a,0.7,0.4), 0,0.56,L/2-0.3));
+        inner.add(bx(W*0.54,0.3,0.02, stdMat(0x9aa2ac,0.4,0.8), 0,0.56,L/2-0.26));
+        var fan=new THREE.Mesh(new THREE.CircleGeometry(0.15,18), stdMat(0x2b2f36,0.6,0.5));
+        fan.position.set(0,0.56,L/2-0.35); fan.rotation.y=Math.PI; inner.add(fan);
+      }
+      /* エンジン（形式ごとに作り分け） */
+      var engScale=0.7+(eng.d.ps/800)*0.6;
       var engGrp=new THREE.Group();
-      var block=new THREE.Mesh(new THREE.BoxGeometry(0.62*engScale,0.4*engScale,0.7*engScale), stdMat(0x3a4048,0.45,0.8));
-      block.position.y=0.62; block.castShadow=true; engGrp.add(block);
+      var block=bx(0.62*engScale,0.4*engScale,0.7*engScale, steelMat, 0,0.62,0);
+      block.castShadow=true; engGrp.add(block);
       var headColor=eng.d.ps>500?0xc8102e:(eng.d.ps>300?0x2456a8:0x8a929c);
-      var head=new THREE.Mesh(new THREE.BoxGeometry(0.58*engScale,0.13,0.62*engScale), stdMat(headColor,0.35,0.6));
-      head.position.y=0.62+0.27*engScale; engGrp.add(head);
-      var cylN=eng.name.indexOf('V12')>=0?6:(eng.name.indexOf('V10')>=0?5:(eng.name.indexOf('V8')>=0?4:3));
-      for(var ci=0;ci<cylN;ci++){
-        var pipe=new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.028,0.3,8), stdMat(0xc8ccd2,0.25,1));
-        pipe.position.set(0.36*engScale, 0.55, -0.24+ci*(0.48/Math.max(1,cylN-1||1))); pipe.rotation.z=0.7; engGrp.add(pipe);
+      var headMat=stdMat(headColor,0.35,0.6);
+      var isV=/V6|V8|V10|V12/.test(eng.name), isRot=eng.name.indexOf('ロータリー')>=0, isEV=eng.name.indexOf('EV')>=0;
+      if(isEV){
+        engGrp.add(bx(0.66*engScale,0.16,0.6*engScale, stdMat(0xb9c2cc,0.3,0.9), 0,0.62+0.28*engScale,0));
+        engGrp.add(bx(0.3,0.1,0.3, stdMat(0xf06414,0.5,0.3), 0,0.62+0.4*engScale,0));
+      } else if(isRot){
+        [-0.14,0.14].forEach(function(off){
+          engGrp.add(cyl(0.17*engScale,0.17*engScale,0.2, headMat, 0,0.62+0.24*engScale,off, Math.PI/2,0,0, 18));
+        });
+      } else if(isV){
+        [-1,1].forEach(function(s){
+          engGrp.add(bx(0.3*engScale,0.11,0.64*engScale, headMat, s*0.17*engScale, 0.62+0.27*engScale, 0, 0,0,s*0.5));
+        });
+        engGrp.add(bx(0.24*engScale,0.1,0.5*engScale, blackMat, 0,0.62+0.3*engScale,0));
+      } else {
+        engGrp.add(bx(0.5*engScale,0.12,0.62*engScale, headMat, 0,0.62+0.26*engScale,0));
+        engGrp.add(bx(0.3*engScale,0.09,0.4*engScale, blackMat, 0,0.62+0.36*engScale,0));
+      }
+      /* インテークパイプ＋エアクリボックス */
+      if(!isEV){
+        engGrp.add(cyl(0.05,0.05,0.4, blackMat, -0.2*engScale, 0.62+0.3*engScale, 0.3, 0.9,0,0.4, 10));
+        engGrp.add(bx(0.26,0.15,0.3, blackMat, -0.34*engScale, 0.66, 0.42));
+      }
+      /* ターボ（渦巻き＋配管） */
+      if(/ターボ|ツイン/.test(eng.name)){
+        var snail=new THREE.Mesh(new THREE.TorusGeometry(0.085,0.045,8,16), stdMat(0xc8ccd2,0.25,1));
+        snail.position.set(0.4*engScale,0.52,0.05); snail.rotation.y=Math.PI/2; engGrp.add(snail);
+        engGrp.add(cyl(0.04,0.04,0.3, stdMat(0xc8ccd2,0.25,1), 0.4*engScale, 0.72, 0.05, 0,0,0.3, 10));
+      }
+      /* エキマニ（気筒数ぶんのパイプ） */
+      var cylN=eng.name.indexOf('V12')>=0?6:(eng.name.indexOf('V10')>=0?5:(eng.name.indexOf('V8')>=0?4:(eng.name.indexOf('直6')>=0||eng.name.indexOf('V6')>=0?3:(eng.name.indexOf('直5')>=0?3:2))));
+      if(!isEV && !isRot){
+        for(var ci=0;ci<cylN;ci++){
+          engGrp.add(cyl(0.028,0.028,0.32, stdMat(0xc8ccd2,0.25,1), 0.36*engScale, 0.55, -0.24+ci*(0.48/Math.max(1,cylN-1)), 0,0,0.7, 8));
+        }
       }
       engGrp.position.z= body.drive==='MR' ? -L*0.18 : L*0.3;
       if(body.drive==='FF') engGrp.rotation.y=Math.PI/2;
       inner.add(engGrp);
+      /* バッテリー */
+      if(body.drive!=='MR'){
+        inner.add(bx(0.22,0.18,0.17, blackMat, -W*0.3, 0.55, L*0.3));
+        inner.add(bx(0.06,0.03,0.06, stdMat(0xd8232f,0.5,0.3), -W*0.3+0.05, 0.65, L*0.3));
+      }
+      /* プロペラシャフト＋排気管＋燃料タンク */
+      if(body.drive==='FR'||body.drive==='AWD'){
+        inner.add(cyl(0.035,0.035,L*0.52, steelMat, 0,0.36,-L*0.08, Math.PI/2,0,0, 10));
+      }
+      inner.add(cyl(0.032,0.032,L*0.55, stdMat(0x8a929c,0.35,0.9), 0.17,0.3,-L*0.12, Math.PI/2,0,0, 10));
+      inner.add(bx(0.44,0.13,0.3, stdMat(0x565d66,0.4,0.9), 0.1,0.28,-L/2+0.32));
+      inner.add(bx(0.7,0.15,0.46, stdMat(0x2b2f36,0.6,0.5), -0.1,0.33,-L*0.34));
+      /* コイルオーバー＋ロアアーム（4輪） */
+      var springMat=stdMat( suspPart.name.indexOf('レース')>=0||suspPart.name.indexOf('ハード')>=0 ? 0xd8232f : (suspPart.name.indexOf('ラリー')>=0?0x2456a8:0x9aa2ac), 0.4,0.7);
+      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(sg){
+        var sx=sg[0]*(W/2-0.2), sz=sg[1]*wz;
+        inner.add(cyl(0.04,0.04,0.36, steelMat, sx, 0.5, sz, 0,0,sg[0]*0.18, 10));
+        for(var sr=0;sr<3;sr++){
+          var ring3=new THREE.Mesh(new THREE.TorusGeometry(0.075,0.016,6,14), springMat);
+          ring3.position.set(sx-sg[0]*sr*0.012, 0.4+sr*0.1, sz); ring3.rotation.x=Math.PI/2; inner.add(ring3);
+        }
+        inner.add(bx(0.3,0.05,0.12, frameMat, sg[0]*(W/2-0.32), 0.3, sz));
+      });
+      /* ダッシュボード＋コンソール＋ペダル */
+      var dashZ=cab[1]*L/2-0.42, seatZ=cab[0]*L/2+cabL*0.22;
+      inner.add(bx(W*0.72,0.15,0.32, stdMat(0x1d2026,0.8,0.05), 0, beltY+0.04, dashZ));
+      inner.add(bx(0.3,0.09,0.06, blackMat, -W*0.21, beltY+0.1, dashZ+0.14, -0.4));
+      inner.add(bx(0.2,0.12,0.03, stdMat(0x0d1420,0.3,0.4), 0, beltY+0.02, dashZ+0.15, -0.3));
+      inner.add(bx(0.24,0.17,0.52, stdMat(0x1d2026,0.8,0.05), 0, 0.55, seatZ+0.12));
+      inner.add(cyl(0.018,0.018,0.13, steelMat, 0, 0.68, seatZ+0.2, 0.3,0,0, 8));
+      var knob=new THREE.Mesh(new THREE.SphereGeometry(0.035,10,8), blackMat);
+      knob.position.set(0,0.75,seatZ+0.18); inner.add(knob);
+      [-0.07,0.07].forEach(function(off){
+        inner.add(bx(0.08,0.13,0.02, steelMat, -W*0.21+off, 0.44, dashZ-0.22, 0.4));
+      });
+      /* シート（ハーネス付きを作り分け） */
       var seatMat=stdMat(0x191c22,0.85,0.05);
-      var seatPart=PARTS.seat[build.seat];
       [-1,1].forEach(function(s){
         var st=new THREE.Group();
-        var base=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.12,0.5), seatMat); base.position.y=0.42; st.add(base);
-        var back=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.72,0.12), seatMat); back.position.set(0,0.78,-0.22); back.rotation.x=-0.16; st.add(back);
-        if(seatPart.name.indexOf('ベンチ')<0){ var hr=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.16,0.1), seatMat); hr.position.set(0,1.2,-0.3); st.add(hr); }
-        st.position.set(s*W*0.21, 0, cab[0]*L/2+ (cab[1]-cab[0])*L*0.22);
+        st.add(bx(0.5,0.12,0.5, seatMat, 0,0.42,0));
+        st.add(bx(0.5,0.72,0.12, seatMat, 0,0.78,-0.22, -0.16));
+        if(seatPart.name.indexOf('ベンチ')<0) st.add(bx(0.26,0.16,0.1, seatMat, 0,1.2,-0.3));
+        if(build.seat>=3 && seatPart.name.indexOf('ベンチ')<0){
+          var beltMat=stdMat(build.seat===5?0xd8232f:0x2456a8, 0.7,0);
+          [-0.11,0.11].forEach(function(off){
+            st.add(bx(0.07,0.52,0.02, beltMat, off, 0.82, -0.148, -0.16));
+          });
+          st.add(bx(0.3,0.07,0.02, beltMat, 0, 0.62, -0.125, -0.16));
+        }
+        st.position.set(s*W*0.21, 0, seatZ);
         inner.add(st);
       });
+      /* ステアリング＋コラム */
+      inner.add(cyl(0.022,0.022,0.3, steelMat, -W*0.21, 0.8, dashZ-0.12, 1.1,0,0, 8));
       var swheel=new THREE.Mesh(new THREE.TorusGeometry(0.19,0.025,8,20), stdMat(0x14161a,0.7,0.2));
-      swheel.position.set(-W*0.21, 0.86, cab[0]*L/2+(cab[1]-cab[0])*L*0.42); swheel.rotation.x=-0.5; inner.add(swheel);
+      swheel.position.set(-W*0.21, 0.88, dashZ-0.26); swheel.rotation.x=-0.5; inner.add(swheel);
+      inner.add(bx(0.3,0.05,0.05, blackMat, -W*0.21, 0.88, dashZ-0.26, -0.5));
+      /* ロールケージ（レースシート/GT/NASCAR） */
+      if(build.seat===5 || body.cat==='GT' || body.id==='nascar'){
+        var cageM=stdMat(0x2b2f36,0.5,0.7);
+        [-1,1].forEach(function(s){
+          inner.add(cyl(0.03,0.03,H-beltY-0.05, cageM, s*W*0.27, beltY+(H-beltY)*0.45, seatZ-0.38, 0,0,0, 8));
+        });
+        inner.add(cyl(0.03,0.03,W*0.54, cageM, 0, H-0.06, seatZ-0.38, 0,0,Math.PI/2, 8));
+      }
       grp.add(inner);
       grp.userData.paintMat=paintMat; grp.userData.glassMat=glassMat; grp.userData.inner=inner;
       return grp;
@@ -2296,7 +2578,7 @@
       var me=rows.filter(function(r){ return r.me; })[0];
       $('res-time').textContent=me&&me.time!=null? fmtTime(me.time*1000) : '—';
       $('res-body').innerHTML=rows.map(function(r,i){
-        return '<tr class="'+(r.me?'me':'')+'"><td class="pos num">'+(i+1)+'</td><td>'+r.name+(r.me?'（あなた）':'')+'</td><td>'+r.car+'</td><td class="num">'+(r.time!=null? fmtTime(r.time*1000):'—')+'</td></tr>';
+        return '<tr class="'+(r.me?'me':'')+'"><td class="pos num">'+(i+1)+'</td><td>'+escHtml(r.name)+(r.me?'（あなた）':'')+'</td><td>'+escHtml(r.car)+'</td><td class="num">'+(r.time!=null? fmtTime(r.time*1000):'—')+'</td></tr>';
       }).join('');
       showScreen('result');
     }
@@ -2337,7 +2619,7 @@
 
     /* ================= ONLINE (PeerJS) ================= */
     var NET_PREFIX='castant-corser-v1-', NET_VER='v1';
-    var net={ peer:null, conn:null, mode:'off', code:'', myName:'こうた', oppName:'', oppBuild:null, oppTune:null,
+    var net={ peer:null, conn:null, mode:'off', code:'', myName:'プレイヤー', oppName:'', oppBuild:null, oppTune:null,
               seq:0, helloAck:false, helloTimer:null, lastInputSend:0 };
     function clog(msg, cls){
       var el=$('comm-log'); if(!el) return;
@@ -2429,7 +2711,7 @@
     }
     function createRoom(){
       if(typeof Peer==='undefined'){ window.__loadPeerJS&&window.__loadPeerJS(); clog('接続ライブラリを読み込み中…少し待ってもう一度押してね','w'); toast('読み込み中…もう一度押してね'); return; }
-      net.myName=$('online-name').value.trim()||'こうた';
+      net.myName=$('online-name').value.trim()||'プレイヤー';
       $('net-me').textContent=net.myName;
       net.code=makeRoomCode(); net.mode='host'; net.helloAck=false;
       clog('部屋を作成中…');
